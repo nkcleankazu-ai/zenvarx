@@ -1,14 +1,26 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340">
 <defs>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2bd"/><stop offset=".25" stop-color="#c58a2d"/><stop offset=".52" stop-color="#fff0b0"/><stop offset=".78" stop-color="#9c641d"/><stop offset="1" stop-color="#f9d985"/></linearGradient>
-<linearGradient id="platinum" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#777b82"/><stop offset=".22" stop-color="#fff"/><stop offset=".48" stop-color="#aeb4bd"/><stop offset=".72" stop-color="#f8fbff"/><stop offset="1" stop-color="#747982"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#fff2bd"/>
+<stop offset=".25" stop-color="#c58a2d"/>
+<stop offset=".52" stop-color="#fff0b0"/>
+<stop offset=".78" stop-color="#9c641d"/>
+<stop offset="1" stop-color="#f9d985"/>
+</linearGradient>
+<linearGradient id="platinum" x1="0" y1="0" x2="1" y2="0">
+<stop stop-color="#777b82"/>
+<stop offset=".22" stop-color="#fff"/>
+<stop offset=".48" stop-color="#aeb4bd"/>
+<stop offset=".72" stop-color="#f8fbff"/>
+<stop offset="1" stop-color="#747982"/>
+</linearGradient>
 </defs>
 <ellipse cx="500" cy="125" rx="330" ry="92" transform="rotate(-10 500 125)" fill="none" stroke="url(#gold)" stroke-width="3"/>
 <text x="500" y="200" text-anchor="middle" font-family="Georgia,serif" font-size="225" font-weight="bold" letter-spacing="-18" fill="url(#gold)" stroke="#6e471b" stroke-width="2">ZV</text>
 <path d="M160 132 C285 32 380 84 493 128 S710 175 840 64" fill="none" stroke="#30343a" stroke-width="31" stroke-linecap="round"/>
 <path d="M160 132 C285 32 380 84 493 128 S710 175 840 64" fill="none" stroke="url(#platinum)" stroke-width="19" stroke-linecap="round"/>
-<text x="500" y="280" text-anchor="middle" font-family="Georgia,serif" font-size="86" letter-spacing="17" fill="url(#gold)">ZENVARX</text>
+<text x="500" y="282" text-anchor="middle" font-family="Apple Chancery, URW Chancery L, Brush Script MT, cursive" font-size="108" font-style="italic" letter-spacing="1" fill="url(#gold)">ZENVARX</text>
 <path d="M150 305 H340 M660 305 H850" stroke="url(#gold)" stroke-width="2"/>
 <text x="500" y="317" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" letter-spacing="10" fill="#e8d19b">CREATE THE NEXT VALUE.</text>
 </svg>
