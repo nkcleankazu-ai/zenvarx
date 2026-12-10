@@ -8,538 +8,196 @@
 <meta name="description" content="ZENVARXは、マッチングサービス、競輪予想、ゲーム開発、ホームページ制作を展開するブランドです。">
 <title>ZENVARX — CREATE THE NEXT VALUE</title>
 <style>
-:root {
-  --bg:#08090a;
-  --panel:#101214;
-  --gold:#c9aa70;
-  --platinum:#c7cbd0;
-  --white:#f4f2ed;
-  --muted:#929397;
-  --line:rgba(201,170,112,.25);
-}
+:root{--bg:#08090a;--panel:#101214;--gold:#c9aa70;--platinum:#c7cbd0;--white:#f4f2ed;--muted:#929397;--line:rgba(201,170,112,.25)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--white);
-  font-family:"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;
-  line-height:1.8;
-}
+body{margin:0;background:var(--bg);color:var(--white);font-family:"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;line-height:1.8}
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1160px,88%);margin:auto}
-header{
-  height:84px;
-  border-bottom:1px solid var(--line);
-  position:absolute;
-  top:0;
-  left:0;
-  width:100%;
-  z-index:5;
-  background:rgba(8,9,10,.82);
-  backdrop-filter:blur(14px);
-}
-nav{
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.logo img{
-  width:190px;
-  height:auto;
-  display:block;
-}
+header{height:84px;border-bottom:1px solid var(--line);position:absolute;top:0;left:0;width:100%;z-index:5;background:rgba(8,9,10,.82);backdrop-filter:blur(14px)}
+nav{height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo img{width:190px;height:auto;display:block}
 .navlinks{display:flex;gap:34px}
-.navlinks a{
-  font-size:11px;
-  letter-spacing:2px;
-  color:#c5c2bb;
-  transition:.2s;
-}
+.navlinks a{font-size:11px;letter-spacing:2px;color:#c5c2bb;transition:.2s}
 .navlinks a:hover{color:var(--gold)}
-.hero{
-  min-height:790px;
-  display:flex;
-  align-items:center;
-  position:relative;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 78% 45%,rgba(160,128,77,.15),transparent 38%),
-    linear-gradient(115deg,#08090a 30%,#101113 100%);
-}
-.hero:before{
-  content:"";
-  position:absolute;
-  width:560px;
-  height:560px;
-  border:1px solid rgba(201,170,112,.11);
-  border-radius:50%;
-  right:-100px;
-  top:120px;
-}
-.hero:after{
-  content:"";
-  position:absolute;
-  width:410px;
-  height:410px;
-  border:1px solid rgba(199,203,208,.09);
-  border-radius:50%;
-  right:-25px;
-  top:195px;
-}
-.hero-content{
-  position:relative;
-  z-index:1;
-  padding-top:100px;
-}
-.kicker{
-  font-size:11px;
-  letter-spacing:6px;
-  color:var(--gold);
-  text-transform:uppercase;
-}
-.hero h1{
-  font-size:clamp(52px,8.5vw,108px);
-  line-height:1.17;
-  letter-spacing:.04em;
-  font-weight:500;
-  margin:35px 0 22px;
-}
+.hero{min-height:790px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 45%,rgba(160,128,77,.15),transparent 38%),linear-gradient(115deg,#08090a 30%,#101113 100%)}
+.hero:before{content:"";position:absolute;width:560px;height:560px;border:1px solid rgba(201,170,112,.11);border-radius:50%;right:-100px;top:120px}
+.hero:after{content:"";position:absolute;width:410px;height:410px;border:1px solid rgba(199,203,208,.09);border-radius:50%;right:-25px;top:195px}
+.hero-content{position:relative;z-index:1;padding-top:100px}
+.kicker{font-size:11px;letter-spacing:6px;color:var(--gold);text-transform:uppercase}
+.hero h1{font-size:clamp(52px,8.5vw,108px);line-height:1.17;letter-spacing:.04em;font-weight:500;margin:35px 0 22px}
 .hero h1 span{color:var(--gold)}
-.hero-desc{
-  color:#aaa9a5;
-  font-size:15px;
-  max-width:520px;
-  line-height:2.2;
-}
-.hero-bottom{
-  display:flex;
-  align-items:center;
-  gap:25px;
-  margin-top:48px;
-}
-.cta{
-  display:inline-block;
-  border:1px solid var(--gold);
-  padding:13px 28px;
-  color:var(--gold);
-  font-size:11px;
-  letter-spacing:2px;
-  transition:.25s;
-}
-.cta:hover{
-  background:var(--gold);
-  color:#08090a;
-}
-.scroll{
-  font-size:10px;
-  letter-spacing:3px;
-  color:#777;
-}
-.hero-mark{
-  position:absolute;
-  right:8%;
-  top:42%;
-  font-family:Georgia,serif;
-  font-size:clamp(140px,25vw,340px);
-  font-weight:bold;
-  color:rgba(201,170,112,.045);
-  letter-spacing:-.12em;
-  pointer-events:none;
-}
+.hero-desc{color:#aaa9a5;font-size:15px;max-width:520px;line-height:2.2}
+.hero-bottom{display:flex;align-items:center;gap:25px;margin-top:48px}
+.cta{display:inline-block;border:1px solid var(--gold);padding:13px 28px;color:var(--gold);font-size:11px;letter-spacing:2px;transition:.25s}
+.cta:hover{background:var(--gold);color:#08090a}
+.scroll{font-size:10px;letter-spacing:3px;color:#777}
+.hero-mark{position:absolute;right:8%;top:42%;font-family:Georgia,serif;font-size:clamp(140px,25vw,340px);font-weight:bold;color:rgba(201,170,112,.045);letter-spacing:-.12em;pointer-events:none}
 section{padding:120px 0}
-.section-head{
-  display:flex;
-  align-items:flex-end;
-  justify-content:space-between;
-  gap:25px;
-  margin-bottom:55px;
-}
-.eyebrow{
-  font-size:10px;
-  letter-spacing:5px;
-  color:var(--gold);
-  text-transform:uppercase;
-}
-h2{
-  font-size:clamp(29px,4vw,45px);
-  font-weight:400;
-  letter-spacing:.08em;
-  margin:10px 0 0;
-}
-.section-note{
-  font-size:12px;
-  color:var(--muted);
-  max-width:330px;
-}
-.intro{
-  background:#0d0f10;
-  border-top:1px solid #242321;
-  border-bottom:1px solid #242321;
-}
-.intro-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:90px;
-  align-items:center;
-}
-.intro-title{
-  font-size:clamp(28px,4vw,48px);
-  line-height:1.65;
-  font-weight:400;
-  letter-spacing:.06em;
-}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:55px}
+.eyebrow{font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase}
+h2{font-size:clamp(29px,4vw,45px);font-weight:400;letter-spacing:.08em;margin:10px 0 0}
+.section-note{font-size:12px;color:var(--muted);max-width:330px}
+.intro{background:#0d0f10;border-top:1px solid #242321;border-bottom:1px solid #242321}
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}
+.intro-title{font-size:clamp(28px,4vw,48px);line-height:1.65;font-weight:400;letter-spacing:.06em}
 .intro-title span{color:var(--gold)}
-.intro-copy{
-  font-size:14px;
-  color:#a5a5a2;
-  line-height:2.3;
-}
+.intro-copy{font-size:14px;color:#a5a5a2;line-height:2.3}
 .projects{background:#08090a}
 .project-list{border-top:1px solid var(--line)}
-.project{
-  display:grid;
-  grid-template-columns:100px 1fr 1.1fr 40px;
-  gap:25px;
-  align-items:center;
-  padding:36px 12px;
-  border-bottom:1px solid var(--line);
-  transition:.3s;
-}
-.project:hover{
-  background:linear-gradient(90deg,rgba(201,170,112,.08),transparent);
-  padding-left:24px;
-}
-.project-no{
-  font-family:Georgia,serif;
-  color:var(--gold);
-  font-size:26px;
-}
-.project-type{
-  font-size:9px;
-  letter-spacing:2px;
-  color:#8d8b84;
-}
-.project h3{
-  font-size:23px;
-  font-weight:400;
-  margin:4px 0;
-  letter-spacing:.05em;
-}
-.project-desc{
-  font-size:13px;
-  color:#a3a29d;
-  line-height:2;
-}
-.project-arrow{
-  font-size:23px;
-  color:var(--gold);
-}
-.project-status{
-  font-size:9px;
-  letter-spacing:2px;
-  color:var(--gold);
-  margin-top:5px;
-}
-.web-section{
-  background:linear-gradient(120deg,#111211,#17150f);
-  border-top:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-}
-.web-inner{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:70px;
-  align-items:center;
-}
-.web-visual{
-  min-height:310px;
-  border:1px solid rgba(201,170,112,.35);
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:linear-gradient(145deg,#171819,#0b0c0d);
-}
-.web-visual:before{
-  content:"";
-  position:absolute;
-  inset:18px;
-  border:1px solid rgba(199,203,208,.15);
-}
-.web-visual strong{
-  font-family:Georgia,serif;
-  font-size:clamp(38px,6vw,70px);
-  font-weight:400;
-  letter-spacing:.1em;
-  color:var(--gold);
-}
-.web-copy p{
-  font-size:14px;
-  color:#aaa;
-  line-height:2.3;
-}
+.project{display:grid;grid-template-columns:100px 1fr 1.1fr 40px;gap:25px;align-items:center;padding:36px 12px;border-bottom:1px solid var(--line);transition:.3s}
+.project:hover{background:linear-gradient(90deg,rgba(201,170,112,.08),transparent);padding-left:24px}
+.project-no{font-family:Georgia,serif;color:var(--gold);font-size:26px}
+.project-type{font-size:9px;letter-spacing:2px;color:#8d8b84}
+.project h3{font-size:23px;font-weight:400;margin:4px 0;letter-spacing:.05em}
+.project-desc{font-size:13px;color:#a3a29d;line-height:2}
+.project-arrow{font-size:23px;color:var(--gold)}
+.project-status{font-size:9px;letter-spacing:2px;color:var(--gold);margin-top:5px}
+.web-section{background:linear-gradient(120deg,#111211,#17150f);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.web-inner{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.web-visual{min-height:310px;border:1px solid rgba(201,170,112,.35);position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#171819,#0b0c0d)}
+.web-visual:before{content:"";position:absolute;inset:18px;border:1px solid rgba(199,203,208,.15)}
+.web-visual strong{font-family:Georgia,serif;font-size:clamp(38px,6vw,70px);font-weight:400;letter-spacing:.1em;color:var(--gold)}
+.web-copy p{font-size:14px;color:#aaa;line-height:2.3}
 .about{background:#0c0d0e}
-.about-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:80px;
-}
-.about-copy{
-  color:#aaa;
-  font-size:14px;
-  line-height:2.3;
-}
-.company{
-  margin-top:25px;
-  border-top:1px solid var(--line);
-}
-.company div{
-  display:grid;
-  grid-template-columns:130px 1fr;
-  padding:14px 0;
-  border-bottom:1px solid var(--line);
-  font-size:13px;
-}
-.company b{
-  color:var(--gold);
-  font-weight:400;
-}
-.contact{
-  background:#111210;
-  text-align:center;
-  border-top:1px solid var(--line);
-}
-.contact h2{
-  font-size:clamp(34px,6vw,64px);
-  margin:20px 0;
-}
-.contact p{
-  color:#aaa;
-  font-size:13px;
-}
-.contact .cta{
-  margin-top:22px;
-}
-.contact-email{
-  display:block;
-  margin-top:18px;
-  color:var(--gold);
-  font-size:14px;
-  letter-spacing:1px;
-}
-footer{
-  padding:28px 0;
-  border-top:1px solid var(--line);
-  color:#777;
-  font-size:10px;
-  letter-spacing:2px;
-}
-.footer-inner{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-.footer-logo{
-  color:var(--gold);
-  font-family:Georgia,serif;
-  font-size:20px;
-  letter-spacing:4px;
-}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.about-copy{color:#aaa;font-size:14px;line-height:2.3}
+.company{margin-top:25px;border-top:1px solid var(--line)}
+.company div{display:grid;grid-template-columns:130px 1fr;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
+.company b{color:var(--gold);font-weight:400}
+.contact{background:#111210;text-align:center;border-top:1px solid var(--line)}
+.contact h2{font-size:clamp(34px,6vw,64px);margin:20px 0}
+.contact p{color:#aaa;font-size:13px}
+.contact .cta{margin-top:22px}
+.contact-email{display:block;margin-top:18px;color:var(--gold);font-size:14px;letter-spacing:1px}
+footer{padding:28px 0;border-top:1px solid var(--line);color:#777;font-size:10px;letter-spacing:2px}
+.footer-inner{display:flex;justify-content:space-between;align-items:center}
+.footer-logo{color:var(--gold);font-family:Georgia,serif;font-size:20px;letter-spacing:4px}
 @media(max-width:760px){
-  .wrap{width:88%}
-  header{height:70px}
-  .logo img{width:145px}
-  .navlinks{gap:13px}
-  .navlinks a{
-    font-size:9px;
-    letter-spacing:1px;
-  }
-  .hero{min-height:700px}
-  .hero h1{font-size:clamp(48px,12vw,76px)}
-  .hero-mark{
-    right:0;
-    top:43%;
-    font-size:180px;
-  }
-  section{padding:82px 0}
-  .section-head{display:block}
-  .section-note{margin-top:18px}
-  .intro-grid,.web-inner,.about-grid{
-    grid-template-columns:1fr;
-    gap:30px;
-  }
-  .project{
-    grid-template-columns:48px 1fr 25px;
-    gap:12px;
-    padding:27px 5px;
-  }
-  .project-desc{
-    grid-column:2;
-    grid-row:2;
-  }
-  .project-arrow{
-    grid-column:3;
-    grid-row:1;
-  }
-  .project h3{font-size:19px}
-  .project-no{font-size:21px}
-  .web-visual{min-height:230px}
-  .company div{grid-template-columns:105px 1fr}
-  .footer-inner{
-    gap:15px;
-    flex-wrap:wrap;
-  }
+.wrap{width:88%}
+header{height:70px}
+.logo img{width:145px}
+.navlinks{gap:13px}
+.navlinks a{font-size:9px;letter-spacing:1px}
+.hero{min-height:700px}
+.hero h1{font-size:clamp(48px,12vw,76px)}
+.hero-mark{right:0;top:43%;font-size:180px}
+section{padding:82px 0}
+.section-head{display:block}
+.section-note{margin-top:18px}
+.intro-grid,.web-inner,.about-grid{grid-template-columns:1fr;gap:30px}
+.project{grid-template-columns:48px 1fr 25px;gap:12px;padding:27px 5px}
+.project-desc{grid-column:2;grid-row:2}
+.project-arrow{grid-column:3;grid-row:1}
+.project h3{font-size:19px}
+.project-no{font-size:21px}
+.web-visual{min-height:230px}
+.company div{grid-template-columns:105px 1fr}
+.footer-inner{gap:15px;flex-wrap:wrap}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <nav>
-      <a class="logo" href="#">
-        <img src="/zenvarx-logo.png?v=6" alt="ZENVARX">
-      </a>
-      <div class="navlinks">
-        <a href="#projects">PROJECTS</a>
-        <a href="#about">ABOUT</a>
-        <a href="#contact">CONTACT</a>
-      </div>
-    </nav>
-  </div>
+<div class="wrap">
+<nav>
+<a class="logo" href="#"><img src="/zenvarx-logo.png?v=6" alt="ZENVARX"></a>
+<div class="navlinks">
+<a href="#projects">PROJECTS</a>
+<a href="#about">ABOUT</a>
+<a href="#contact">CONTACT</a>
+</div>
+</nav>
+</div>
 </header>
 <main>
 <section class="hero">
-  <div class="wrap hero-content">
-    <div class="kicker">CREATE THE NEXT VALUE.</div>
-    <h1>可能性を、<br><span>その先へ。</span></h1>
-    <p class="hero-desc">
-      Ideas into reality.<br>
-      新しい発想と挑戦から、次の価値を創造する。<br>
-      ZENVARXは、サービス・エンターテインメント・デジタルの可能性を切り拓きます。
-    </p>
-    <div class="hero-bottom">
-      <a class="cta" href="#projects">EXPLORE OUR PROJECTS　↗</a>
-      <span class="scroll">SCROLL TO DISCOVER　↓</span>
-    </div>
-  </div>
-  <div class="hero-mark">ZV</div>
+<div class="wrap hero-content">
+<div class="kicker">CREATE THE NEXT VALUE.</div>
+<h1>可能性を、<br><span>その先へ。</span></h1>
+<p class="hero-desc">Ideas into reality.<br>新しい発想と挑戦から、次の価値を創造する。<br>ZENVARXは、サービス・エンターテインメント・デジタルの可能性を切り拓きます。</p>
+<div class="hero-bottom">
+<a class="cta" href="#projects">EXPLORE OUR PROJECTS　↗</a>
+<span class="scroll">SCROLL TO DISCOVER　↓</span>
+</div>
+</div>
+<div class="hero-mark">ZV</div>
 </section>
 <section class="intro">
-  <div class="wrap intro-grid">
-    <div>
-      <div class="eyebrow">OUR PHILOSOPHY</div>
-      <div class="intro-title">
-        まだない価値を、<br><span>現実にする。</span>
-      </div>
-    </div>
-    <p class="intro-copy">
-      一つのアイデアから、新しい可能性が生まれる。人と人をつなぐ仕組み、心を動かす体験、ビジネスを支えるデジタルの力。ZENVARXは、領域にとらわれない発想と行動で、未来につながる価値を形にしていきます。
-    </p>
-  </div>
+<div class="wrap intro-grid">
+<div>
+<div class="eyebrow">OUR PHILOSOPHY</div>
+<div class="intro-title">まだない価値を、<br><span>現実にする。</span></div>
+</div>
+<p class="intro-copy">一つのアイデアから、新しい可能性が生まれる。人と人をつなぐ仕組み、心を動かす体験、ビジネスを支えるデジタルの力。ZENVARXは、領域にとらわれない発想と行動で、未来につながる価値を形にしていきます。</p>
+</div>
 </section>
 <section class="projects" id="projects">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">OUR BUSINESS</div>
-        <h2>PROJECTS & SERVICES</h2>
-      </div>
-      <p class="section-note">
-        異なる領域から、新しい価値を創造する。<br>
-        ZENVARXの事業・プロジェクト。
-      </p>
-    </div>
-    <div class="project-list">
-      <a class="project" href="https://tasukeai-link.vercel.app" target="_blank" rel="noopener">
-        <div class="project-no">01</div>
-        <div>
-          <div class="project-type">MATCHING SERVICE</div>
-          <h3>たすけあいリンク</h3>
-          <div class="project-status">SERVICE　↗</div>
-        </div>
-        <div class="project-desc">
-          助けたい人と、助けを必要とする人をつなぐ。暮らしの困りごとや仕事の依頼をつなぐマッチングサービス。
-        </div>
-        <div class="project-arrow">↗</div>
-      </a>
-      <a class="project" href="https://rintei-keirin-qgwc.vercel.app" target="_blank" rel="noopener">
-        <div class="project-no">02</div>
-        <div>
-          <div class="project-type">KEIRIN EXPERIENCE</div>
-          <h3>輪帝 RINTEI</h3>
-          <div class="project-status">SERVICE　↗</div>
-        </div>
-        <div class="project-desc">
-          「勝負を制する、輪の力。」レース展開を読み解き、競輪を楽しむための予想サービス。
-        </div>
-        <div class="project-arrow">↗</div>
-      </a>
-      <div class="project">
-        <div class="project-no">03</div>
-        <div>
-          <div class="project-type">GAME DEVELOPMENT</div>
-          <h3>地獄の4冠王</h3>
-          <div class="project-status">IN DEVELOPMENT</div>
-        </div>
-        <div class="project-desc">
-          TikTok LIVEとの連動を目指す参加型ブラウザゲーム。配信をもっと熱くする、新しい遊びを開発中。
-        </div>
-        <div class="project-arrow">✦</div>
-      </div>
-    </div>
-  </div>
+<div class="wrap">
+<div class="section-head">
+<div><div class="eyebrow">OUR BUSINESS</div><h2>PROJECTS & SERVICES</h2></div>
+<p class="section-note">異なる領域から、新しい価値を創造する。<br>ZENVARXの事業・プロジェクト。</p>
+</div>
+<div class="project-list">
+<a class="project" href="https://tasukeai-link.vercel.app" target="_blank" rel="noopener">
+<div class="project-no">01</div>
+<div><div class="project-type">MATCHING SERVICE</div><h3>たすけあいリンク</h3><div class="project-status">SERVICE　↗</div></div>
+<div class="project-desc">助けたい人と、助けを必要とする人をつなぐ。暮らしの困りごとや仕事の依頼をつなぐマッチングサービス。</div>
+<div class="project-arrow">↗</div>
+</a>
+<a class="project" href="https://rintei-keirin-qgwc.vercel.app" target="_blank" rel="noopener">
+<div class="project-no">02</div>
+<div><div class="project-type">KEIRIN EXPERIENCE</div><h3>輪帝 RINTEI</h3><div class="project-status">SERVICE　↗</div></div>
+<div class="project-desc">「勝負を制する、輪の力。」レース展開を読み解き、競輪を楽しむための予想サービス。</div>
+<div class="project-arrow">↗</div>
+</a>
+<a class="project" href="/game.html">
+<div class="project-no">03</div>
+<div><div class="project-type">GAME DEVELOPMENT</div><h3>地獄の4冠王</h3><div class="project-status">IN DEVELOPMENT　↗</div></div>
+<div class="project-desc">TikTok LIVEとの連動を目指す参加型ブラウザゲーム。配信をもっと熱くする、新しい遊びを開発中。</div>
+<div class="project-arrow">↗</div>
+</a>
+</div>
+</div>
 </section>
 <section class="web-section">
-  <div class="wrap web-inner">
-    <div class="web-visual">
-      <strong>WEB / DESIGN</strong>
-    </div>
-    <div class="web-copy">
-      <div class="eyebrow">04 / WEB CREATION</div>
-      <h2>ホームページ制作</h2>
-      <p>
-        企業・店舗・個人事業主の魅力を、伝わるデザインと使いやすさで形に。目的に合わせたホームページの企画・デザイン・制作を行います。
-      </p>
-      <a class="cta" href="#contact">CONTACT　↗</a>
-    </div>
-  </div>
+<div class="wrap web-inner">
+<div class="web-visual"><strong>WEB / DESIGN</strong></div>
+<div class="web-copy">
+<div class="eyebrow">04 / WEB CREATION</div>
+<h2>ホームページ制作</h2>
+<p>企業・店舗・個人事業主の魅力を、伝わるデザインと使いやすさで形に。目的に合わせたホームページの企画・デザイン・制作を行います。</p>
+<a class="cta" href="#contact">CONTACT　↗</a>
+</div>
+</div>
 </section>
 <section class="about" id="about">
-  <div class="wrap about-grid">
-    <div>
-      <div class="eyebrow">ABOUT ZENVARX</div>
-      <h2>THE NEXT VALUE.</h2>
-      <p class="about-copy">
-        ZENVARX（ゼンヴァークス）は、複数の事業とプロジェクトを通じて、新しい価値の創造に挑戦するブランドです。企画・開発・制作・運営を通じて、アイデアを現実へとつなぎます。
-      </p>
-    </div>
-    <div>
-      <div class="eyebrow">COMPANY INFORMATION</div>
-      <div class="company">
-        <div><b>BRAND</b><span>ZENVARX（ゼンヴァークス）</span></div>
-        <div><b>OPERATOR</b><span>伊藤 和正</span></div>
-        <div><b>BUSINESS</b><span>マッチングサービス / 競輪予想 / ゲーム開発 / ホームページ制作</span></div>
-      </div>
-    </div>
-  </div>
+<div class="wrap about-grid">
+<div>
+<div class="eyebrow">ABOUT ZENVARX</div>
+<h2>THE NEXT VALUE.</h2>
+<p class="about-copy">ZENVARX（ゼンヴァークス）は、複数の事業とプロジェクトを通じて、新しい価値の創造に挑戦するブランドです。企画・開発・制作・運営を通じて、アイデアを現実へとつなぎます。</p>
+</div>
+<div>
+<div class="eyebrow">COMPANY INFORMATION</div>
+<div class="company">
+<div><b>BRAND</b><span>ZENVARX（ゼンヴァークス）</span></div>
+<div><b>OPERATOR</b><span>伊藤 和正</span></div>
+<div><b>BUSINESS</b><span>マッチングサービス / 競輪予想 / ゲーム開発 / ホームページ制作</span></div>
+</div>
+</div>
+</div>
 </section>
 <section class="contact" id="contact">
-  <div class="wrap">
-    <div class="eyebrow">CONTACT</div>
-    <h2>Let's create the next.</h2>
-    <p>新しい価値を、ともに。</p>
-    <a class="cta" href="mailto:itosouken.kazu@gmail.com?subject=ZENVARX%E3%81%B8%E3%81%AE%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールでお問い合わせ　↗</a>
-    <a class="contact-email" href="mailto:itosouken.kazu@gmail.com">itosouken.kazu@gmail.com</a>
-  </div>
+<div class="wrap">
+<div class="eyebrow">CONTACT</div>
+<h2>Let's create the next.</h2>
+<p>新しい価値を、ともに。</p>
+<a class="cta" href="mailto:itosouken.kazu@gmail.com?subject=ZENVARX%E3%81%B8%E3%81%AE%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールでお問い合わせ　↗</a>
+<a class="contact-email" href="mailto:itosouken.kazu@gmail.com">itosouken.kazu@gmail.com</a>
+</div>
 </section>
 </main>
-<footer>
-  <div class="wrap footer-inner">
-    <span class="footer-logo">ZENVARX</span>
-    <span>CREATE THE NEXT VALUE.　© ZENVARX</span>
-  </div>
-</footer>
+<footer><div class="wrap footer-inner"><span class="footer-logo">ZENVARX</span><span>CREATE THE NEXT VALUE.　© ZENVARX</span></div></footer>
 </body>
 </html>
