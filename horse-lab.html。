@@ -1,0 +1,237 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>地獄の4冠王｜競走馬モデル検証</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10;color:white;font-family:Arial,sans-serif}
+#view{position:absolute;inset:0}
+canvas{width:100%;height:100%;display:block}
+.top{position:absolute;top:0;left:0;right:0;padding:18px;background:linear-gradient(#080b10dd,transparent);pointer-events:none}
+.brand{font-size:10px;letter-spacing:4px;color:#d6b66f}
+h1{font-size:20px;margin:6px 0}
+#status{font-size:11px;color:#ddd}
+.controls{position:absolute;bottom:20px;left:10px;right:10px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+button{padding:12px;background:#17232e;color:white;border:1px solid #c5a65e;border-radius:9px;font-weight:bold}
+button.active{background:#c5a65e;color:#111}
+#loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:#080b10;color:#e5d3a7;line-height:2}
+#credit{position:absolute;bottom:85px;width:100%;text-align:center;font-size:9px;color:#ddd;text-shadow:0 1px 4px black}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div class="top">
+<div class="brand">ZENVARX ORIGINAL GAME PROJECT</div>
+<h1>地獄の4冠王｜競走馬モデル</h1>
+<div id="status">高精細モデルを読み込み中…</div>
+</div>
+<div id="loading">本物の競走馬モデルを読み込んでいます。<br>通信環境により時間がかかる場合があります。</div>
+<div id="credit">Race Horse model by vinish.dev · CC BY 4.0</div>
+<div class="controls">
+<button id="gallop" class="active">全力疾走</button>
+<button id="trot">速歩</button>
+<button id="walk">歩行</button>
+<button id="idle">停止</button>
+<button id="rotate">カメラ回転 ON</button>
+</div>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+
+const host=document.getElementById("view");
+const status=document.getElementById("status");
+const loading=document.getElementById("loading");
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb2c1);
+scene.fog=new THREE.Fog(0x9bb2c1,35,120);
+
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,300);
+camera.position.set(6,4,9);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xe8f3ff,0x39452d,2));
+
+const sun=new THREE.DirectionalLight(0xffe5b5,3);
+sun.position.set(-7,13,8);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+const fill=new THREE.DirectionalLight(0xa9c9ed,1);
+fill.position.set(8,5,-7);
+scene.add(fill);
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(500,500),
+new THREE.MeshStandardMaterial({color:0x477b43,roughness:1})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.04;
+ground.receiveShadow=true;
+scene.add(ground);
+
+const track=new THREE.Mesh(
+new THREE.RingGeometry(5.4,8.2,128),
+new THREE.MeshStandardMaterial({color:0x2f6b39,roughness:.96})
+);
+track.rotation.x=-Math.PI/2;
+track.position.y=.005;
+scene.add(track);
+
+const railMat=new THREE.MeshStandardMaterial({color:0xf1e8d3});
+for(const radius of [5.35,8.25]){
+const rail=new THREE.Mesh(new THREE.TorusGeometry(radius,.055,8,160),railMat);
+rail.rotation.x=Math.PI/2;
+rail.position.y=.32;
+scene.add(rail);
+}
+
+const standMat=new THREE.MeshStandardMaterial({color:0x555c62});
+for(let i=0;i<7;i++){
+const stand=new THREE.Mesh(new THREE.BoxGeometry(25,.7,1.2),standMat);
+stand.position.set(0,1+i*.48,-14-i*.2);
+scene.add(stand);
+}
+
+const roof=new THREE.Mesh(
+new THREE.BoxGeometry(27,.55,4),
+new THREE.MeshStandardMaterial({color:0x343b43,metalness:.2})
+);
+roof.position.set(0,5.2,-15);
+scene.add(roof);
+
+for(let i=0;i<9;i++){
+const post=new THREE.Mesh(
+new THREE.CylinderGeometry(.12,.16,5.2,8),railMat
+);
+post.position.set(-12+i*3,2.6,-15);
+scene.add(post);
+}
+
+let mixer=null;
+let actions={};
+let active=null;
+let loaded=false;
+let autoRotate=true;
+
+const loader=new GLTFLoader();
+
+loader.load(
+"https://vinish-models.pages.dev/horses/race-horse.glb",
+gltf=>{
+const horse=gltf.scene;
+
+horse.traverse(o=>{
+if(o.isMesh){
+o.castShadow=true;
+o.receiveShadow=true;
+}
+});
+
+const box=new THREE.Box3().setFromObject(horse);
+const size=box.getSize(new THREE.Vector3());
+horse.scale.setScalar(2.25/size.y);
+
+const scaledBox=new THREE.Box3().setFromObject(horse);
+horse.position.y-=scaledBox.min.y;
+scene.add(horse);
+
+mixer=new THREE.AnimationMixer(horse);
+
+for(const clip of gltf.animations){
+actions[clip.name]=mixer.clipAction(clip);
+}
+
+loaded=true;
+loading.style.display="none";
+play("Gallop");
+camera.lookAt(0,1.15,0);
+
+},
+undefined,
+error=>{
+console.error(error);
+loading.innerHTML="モデルの読み込みに失敗しました。<br>通信環境を確認して再読み込みしてください。";
+status.textContent="モデル読み込みエラー";
+}
+);
+
+function play(name){
+if(!mixer||!actions[name])return;
+
+const next=actions[name];
+next.reset().fadeIn(.25).play();
+
+if(active&&active!==next)active.fadeOut(.25);
+active=next;
+
+document.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+
+const ids={
+Gallop:"gallop",
+Trot:"trot",
+Walk:"walk",
+Idle:"idle"
+};
+
+document.getElementById(ids[name])?.classList.add("active");
+status.textContent="競走馬モデル読込完了｜"+name;
+}
+
+document.getElementById("gallop").onclick=()=>play("Gallop");
+document.getElementById("trot").onclick=()=>play("Trot");
+document.getElementById("walk").onclick=()=>play("Walk");
+document.getElementById("idle").onclick=()=>play("Idle");
+
+document.getElementById("rotate").onclick=e=>{
+autoRotate=!autoRotate;
+e.currentTarget.classList.toggle("active",autoRotate);
+e.currentTarget.textContent="カメラ回転 "+(autoRotate?"ON":"OFF");
+};
+
+let previous=0;
+let angle=0;
+
+function frame(time){
+requestAnimationFrame(frame);
+const dt=Math.min((time-previous)/1000,.05);
+previous=time;
+
+if(mixer)mixer.update(dt);
+
+if(loaded&&autoRotate){
+angle+=dt*.22;
+camera.position.x=Math.sin(angle)*8.5;
+camera.position.z=Math.cos(angle)*8.5;
+camera.lookAt(0,1.05,0);
+}
+
+renderer.render(scene,camera);
+}
+
+requestAnimationFrame(frame);
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
