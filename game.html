@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="地獄の4冠王。TikTok LIVEとの連動を構想した、参加型ブラウザゲーム。ZENVARXが開発する新プロジェクト。">
+<meta name="theme-color" content="#080808">
+<title>地獄の4冠王 | ZENVARX</title>
+<style>
+:root {
+  --bg:#080808;
+  --gold:#c8a96b;
+  --platinum:#dedbd2;
+  --muted:#aaa69d;
+  --line:rgba(200,169,107,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#f5f2eb;
+  font-family:"Noto Sans JP",sans-serif;
+  line-height:1.9;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1080px,88%);margin:auto}
+header{
+  height:82px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  color:var(--gold);
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:5px;
+}
+.back{
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:2px;
+}
+.hero{
+  min-height:660px;
+  display:flex;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(145,105,42,.16),transparent 58%),
+    linear-gradient(180deg,#0b0b0b,#080808);
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  width:440px;height:440px;
+  border:1px solid rgba(200,169,107,.12);
+  border-radius:50%;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 90px rgba(200,169,107,.06);
+}
+.hero-inner{position:relative;width:100%;padding:90px 0}
+.eyebrow{
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:5px;
+  margin-bottom:28px;
+}
+h1{
+  font-size:clamp(42px,8vw,82px);
+  line-height:1.25;
+  letter-spacing:5px;
+  margin:0;
+  font-weight:800;
+}
+h1 span{
+  display:block;
+  color:var(--gold);
+  font-size:.48em;
+  letter-spacing:9px;
+  margin-top:20px;
+}
+.hero-copy{
+  color:var(--platinum);
+  font-size:15px;
+  letter-spacing:2px;
+  margin:35px 0 0;
+}
+.status{
+  display:inline-block;
+  margin-top:42px;
+  padding:9px 25px;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:3px;
+}
+section{padding:105px 0}
+.section-label{
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:4px;
+  margin-bottom:15px;
+}
+h2{
+  font-size:clamp(27px,4vw,42px);
+  letter-spacing:3px;
+  line-height:1.5;
+  margin:0 0 30px;
+}
+.intro{
+  max-width:760px;
+  color:#c4c0b8;
+  font-size:15px;
+}
+.concept{
+  background:linear-gradient(180deg,#10100f,#090909);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin-top:48px;
+}
+.card{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.02);
+  padding:30px 25px;
+  min-height:190px;
+}
+.card-number{
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:3px;
+}
+.card h3{
+  font-size:18px;
+  letter-spacing:2px;
+  margin:16px 0 10px;
+}
+.card p{
+  color:var(--muted);
+  font-size:13px;
+  margin:0;
+}
+.live-box{
+  border:1px solid var(--line);
+  padding:45px;
+  background:radial-gradient(ellipse at 80% 20%,rgba(200,169,107,.10),transparent 55%);
+}
+.live-box p{
+  color:#c4c0b8;
+  max-width:760px;
+}
+.notice{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:25px;
+}
+.contact{
+  text-align:center;
+  border-top:1px solid var(--line);
+}
+.contact p{color:var(--muted);font-size:14px}
+.cta{
+  display:inline-block;
+  margin-top:25px;
+  padding:15px 35px;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-size:12px;
+  letter-spacing:2px;
+  transition:.25s;
+}
+.cta:hover{background:var(--gold);color:#080808}
+footer{
+  border-top:1px solid var(--line);
+  padding:28px 0;
+  color:#77736b;
+  font-size:10px;
+  letter-spacing:2px;
+  text-align:center;
+}
+@media(max-width:700px){
+  header{height:70px}
+  .brand{font-size:17px;letter-spacing:3px}
+  .hero{min-height:570px}
+  .hero-inner{padding:70px 0}
+  h1{letter-spacing:2px}
+  h1 span{letter-spacing:5px}
+  .hero-copy{font-size:13px;line-height:2}
+  section{padding:75px 0}
+  .cards{grid-template-columns:1fr}
+  .card{min-height:auto}
+  .live-box{padding:28px 22px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <a class="brand" href="/">ZENVARX</a>
+  <a class="back" href="/">← BACK TO ZENVARX</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner wrap">
+      <div class="eyebrow">ZENVARX ORIGINAL PROJECT</div>
+      <h1>地獄の4冠王<span>FOUR CROWN KING</span></h1>
+      <p class="hero-copy">勝ち残るのは、最後まで挑み続ける者。</p>
+      <div class="status">NOW IN DEVELOPMENT</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-label">ABOUT THE GAME</div>
+      <h2>配信から、ゲームの熱狂へ。</h2>
+      <p class="intro">
+        「地獄の4冠王」は、誰もが参加できる新しい遊びの形を目指す、
+        ZENVARXオリジナルのブラウザゲームプロジェクトです。
+        スマートフォンやパソコンから楽しめる体験を目指し、現在開発を進めています。
+      </p>
+    </div>
+  </section>
+
+  <section class="concept">
+    <div class="wrap">
+      <div class="section-label">PROJECT CONCEPT</div>
+      <h2>目指す3つの体験。</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-number">01 / BROWSER</div>
+          <h3>すぐに参加</h3>
+          <p>アプリのインストールに頼らず、ブラウザから参加できるゲーム体験を目指します。</p>
+        </div>
+        <div class="card">
+          <div class="card-number">02 / LIVE</div>
+          <h3>配信と連動</h3>
+          <p>TikTok LIVEとの連動を構想。配信者と視聴者が一緒に盛り上がれる仕組みを目指します。</p>
+        </div>
+        <div class="card">
+          <div class="card-number">03 / CHALLENGE</div>
+          <h3>勝負の熱狂</h3>
+          <p>挑戦する楽しさと、勝負の緊張感。何度でも参加したくなる体験を追求します。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="live-box">
+        <div class="section-label">LIVE EXPERIENCE</div>
+        <h2>TikTok LIVE × GAME</h2>
+        <p>
+          ライブ配信の盛り上がりをゲーム体験につなげる。
+          配信者と視聴者が同じ場で楽しめる参加型コンテンツを目指して、
+          新しい遊び方を開発しています。
+        </p>
+        <p class="notice">※連動機能・ゲーム内容は開発中の構想です。正式な仕様は決定後に公開します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="wrap">
+      <div class="section-label">COMING SOON</div>
+      <h2>新しい熱狂を、もうすぐ。</h2>
+      <p>地獄の4冠王の続報をお待ちください。</p>
+      <a class="cta" href="mailto:itosouken.kazu@gmail.com?subject=%E5%9C%B0%E7%8D%84%E3%81%AE4%E5%86%A0%E7%8E%8B%E3%81%AE%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">PROJECT CONTACT ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer>© ZENVARX. ALL RIGHTS RESERVED.</footer>
+
+</body>
+</html>
