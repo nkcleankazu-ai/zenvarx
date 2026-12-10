@@ -28,7 +28,6 @@ body{
 }
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1160px,88%);margin:auto}
-
 header{
   height:84px;
   border-bottom:1px solid var(--line);
@@ -59,7 +58,6 @@ nav{
   transition:.2s;
 }
 .navlinks a:hover{color:var(--gold)}
-
 .hero{
   min-height:790px;
   display:flex;
@@ -150,7 +148,6 @@ nav{
   letter-spacing:-.12em;
   pointer-events:none;
 }
-
 section{padding:120px 0}
 .section-head{
   display:flex;
@@ -176,7 +173,6 @@ h2{
   color:var(--muted);
   max-width:330px;
 }
-
 .intro{
   background:#0d0f10;
   border-top:1px solid #242321;
@@ -200,7 +196,6 @@ h2{
   color:#a5a5a2;
   line-height:2.3;
 }
-
 .projects{background:#08090a}
 .project-list{border-top:1px solid var(--line)}
 .project{
@@ -247,7 +242,6 @@ h2{
   color:var(--gold);
   margin-top:5px;
 }
-
 .web-section{
   background:linear-gradient(120deg,#111211,#17150f);
   border-top:1px solid var(--line);
@@ -286,7 +280,6 @@ h2{
   color:#aaa;
   line-height:2.3;
 }
-
 .about{background:#0c0d0e}
 .about-grid{
   display:grid;
@@ -313,7 +306,6 @@ h2{
   color:var(--gold);
   font-weight:400;
 }
-
 .contact{
   background:#111210;
   text-align:center;
@@ -327,7 +319,16 @@ h2{
   color:#aaa;
   font-size:13px;
 }
-
+.contact .cta{
+  margin-top:22px;
+}
+.contact-email{
+  display:block;
+  margin-top:18px;
+  color:var(--gold);
+  font-size:14px;
+  letter-spacing:1px;
+}
 footer{
   padding:28px 0;
   border-top:1px solid var(--line);
@@ -346,7 +347,6 @@ footer{
   font-size:20px;
   letter-spacing:4px;
 }
-
 @media(max-width:760px){
   .wrap{width:88%}
   header{height:70px}
@@ -395,7 +395,6 @@ footer{
 </style>
 </head>
 <body>
-
 <header>
   <div class="wrap">
     <nav>
@@ -410,9 +409,7 @@ footer{
     </nav>
   </div>
 </header>
-
 <main>
-
 <section class="hero">
   <div class="wrap hero-content">
     <div class="kicker">CREATE THE NEXT VALUE.</div>
@@ -429,7 +426,6 @@ footer{
   </div>
   <div class="hero-mark">ZV</div>
 </section>
-
 <section class="intro">
   <div class="wrap intro-grid">
     <div>
@@ -443,7 +439,6 @@ footer{
     </p>
   </div>
 </section>
-
 <section class="projects" id="projects">
   <div class="wrap">
     <div class="section-head">
@@ -456,9 +451,7 @@ footer{
         ZENVARXの事業・プロジェクト。
       </p>
     </div>
-
     <div class="project-list">
-
       <a class="project" href="https://tasukeai-link.vercel.app" target="_blank" rel="noopener">
         <div class="project-no">01</div>
         <div>
@@ -471,7 +464,6 @@ footer{
         </div>
         <div class="project-arrow">↗</div>
       </a>
-
       <a class="project" href="https://rintei-keirin-qgwc.vercel.app" target="_blank" rel="noopener">
         <div class="project-no">02</div>
         <div>
@@ -484,7 +476,6 @@ footer{
         </div>
         <div class="project-arrow">↗</div>
       </a>
-
       <div class="project">
         <div class="project-no">03</div>
         <div>
@@ -497,11 +488,9 @@ footer{
         </div>
         <div class="project-arrow">✦</div>
       </div>
-
     </div>
   </div>
 </section>
-
 <section class="web-section">
   <div class="wrap web-inner">
     <div class="web-visual">
@@ -517,7 +506,6 @@ footer{
     </div>
   </div>
 </section>
-
 <section class="about" id="about">
   <div class="wrap about-grid">
     <div>
@@ -527,7 +515,6 @@ footer{
         ZENVARX（ゼンヴァークス）は、複数の事業とプロジェクトを通じて、新しい価値の創造に挑戦するブランドです。企画・開発・制作・運営を通じて、アイデアを現実へとつなぎます。
       </p>
     </div>
-
     <div>
       <div class="eyebrow">COMPANY INFORMATION</div>
       <div class="company">
@@ -538,23 +525,21 @@ footer{
     </div>
   </div>
 </section>
-
 <section class="contact" id="contact">
   <div class="wrap">
     <div class="eyebrow">CONTACT</div>
     <h2>Let's create the next.</h2>
     <p>新しい価値を、ともに。</p>
+    <a class="cta" href="mailto:itosouken.kazu@gmail.com?subject=ZENVARX%E3%81%B8%E3%81%AE%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B">メールでお問い合わせ　↗</a>
+    <a class="contact-email" href="mailto:itosouken.kazu@gmail.com">itosouken.kazu@gmail.com</a>
   </div>
 </section>
-
 </main>
-
 <footer>
   <div class="wrap footer-inner">
     <span class="footer-logo">ZENVARX</span>
     <span>CREATE THE NEXT VALUE.　© ZENVARX</span>
   </div>
 </footer>
-
 </body>
 </html>
