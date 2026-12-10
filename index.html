@@ -12,11 +12,13 @@ html{scroll-behavior:smooth}
 body{margin:0;background:#090909;color:#f5f0e5;font-family:Arial,"Noto Sans JP",sans-serif;line-height:1.8}
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1100px,90%);margin:auto}
-header{height:75px;border-bottom:1px solid #40351f;display:flex;align-items:center}
+header{height:82px;border-bottom:1px solid #40351f;display:flex;align-items:center;background:#080808}
 nav{display:flex;justify-content:space-between;align-items:center;width:100%}
-.logo{font-size:25px;font-weight:900;letter-spacing:5px;color:#d8b66b}
+.logo{display:flex;align-items:center}
+.logo img{display:block;width:210px;max-width:42vw;height:auto}
 nav a{font-size:13px;margin-left:22px}
-.hero{min-height:570px;display:flex;align-items:center;background:radial-gradient(ellipse at 80% 40%,#59421d55,transparent 50%)}
+.hero{min-height:650px;display:flex;align-items:center;background:radial-gradient(ellipse at 80% 40%,#59421d55,transparent 50%)}
+.brand-hero{display:block;width:min(570px,90%);height:auto;margin:0 0 24px;filter:drop-shadow(0 12px 28px #000)}
 .hero small,.eyebrow{color:#d8b66b;letter-spacing:5px}
 h1{font-size:clamp(45px,9vw,88px);line-height:1.15;letter-spacing:5px;margin:20px 0}
 h1 span{color:#d8b66b}
@@ -41,30 +43,49 @@ h2{font-size:30px;letter-spacing:3px}
 .info b{display:inline-block;width:130px;color:#d8b66b}
 footer{border-top:1px solid #40351f;padding:25px 0;color:#888;font-size:12px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.cards{grid-template-columns:1fr}.about{grid-template-columns:1fr}.hero{min-height:500px}section{padding:60px 0}nav a{margin-left:10px;font-size:11px}.emblem{font-size:75px}}
+@media(max-width:700px){
+.cards{grid-template-columns:1fr}
+.about{grid-template-columns:1fr}
+.hero{min-height:500px}
+.logo img{width:155px}
+.brand-hero{width:100%;margin-bottom:18px}
+section{padding:60px 0}
+nav a{margin-left:10px;font-size:11px}
+.emblem{font-size:75px}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><nav>
-<a class="logo" href="#">ZENVARX</a>
+<header>
+<div class="wrap">
+<nav>
+<a class="logo" href="#" aria-label="ZENVARX"><img src="/logo.svg" alt="ZENVARX CREATE THE NEXT VALUE"></a>
 <div><a href="#projects">PROJECTS</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></div>
-</nav></div></header>
+</nav>
+</div>
+</header>
 
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero">
+<div class="wrap">
+<img class="brand-hero" src="/logo.svg" alt="ZENVARX ロゴ">
 <small>CREATE THE NEXT VALUE.</small>
 <h1>可能性を、<br><span>かたちに。</span></h1>
 <p>人と人をつなぐサービスから、新しいエンターテインメント、Webサイト制作まで。ZENVARXは、アイデアを行動に変え、新しい価値を生み出します。</p>
 <a class="btn" href="#projects">事業・プロジェクトを見る　↘</a>
-</div></section>
+</div>
+</section>
 
-<section><div class="wrap">
+<section>
+<div class="wrap">
 <div class="eyebrow">OUR VISION</div>
 <h2>挑戦から、新しい価値を。</h2>
 <p class="lead">ZENVARX（ゼンヴァークス）は、暮らしを支えるサービス、人の心を動かすエンターテインメント、Webサイトの企画・制作に挑戦するブランドです。それぞれの事業を育て、次の可能性を切り拓きます。</p>
-</div></section>
+</div>
+</section>
 
-<section class="projects" id="projects"><div class="wrap">
+<section class="projects" id="projects">
+<div class="wrap">
 <div class="eyebrow">OUR PROJECTS</div>
 <h2>事業・プロジェクト</h2>
 <div class="cards">
@@ -92,22 +113,32 @@ footer{border-top:1px solid #40351f;padding:25px 0;color:#888;font-size:12px}
 <p>企業・店舗・個人事業主向けのホームページやWebサイトを企画・制作。スマートフォン対応や情報発信のしやすさも考えたサイトづくりを行います。</p>
 <span class="status">WEB DESIGN & DEVELOPMENT</span>
 </div>
-</div></div></section>
+</div>
+</div>
+</section>
 
-<section id="about"><div class="wrap about">
-<div><div class="eyebrow">ABOUT ZENVARX</div><h2>ZENVARXについて</h2>
-<p class="lead">人のつながりを生む仕組み、心を動かすエンターテインメント、事業や活動を伝えるWebサイト。分野を越えた企画・開発・制作・運営を通じて、新しい体験と価値を届けます。</p></div>
+<section id="about">
+<div class="wrap about">
+<div>
+<div class="eyebrow">ABOUT ZENVARX</div>
+<h2>ZENVARXについて</h2>
+<p class="lead">人のつながりを生む仕組み、心を動かすエンターテインメント、事業や活動を伝えるWebサイト。分野を越えた企画・開発・制作・運営を通じて、新しい体験と価値を届けます。</p>
+</div>
 <div class="emblem">ZV</div>
-</div></section>
+</div>
+</section>
 
-<section id="contact"><div class="wrap">
-<div class="eyebrow">COMPANY</div><h2>運営情報</h2>
+<section id="contact">
+<div class="wrap">
+<div class="eyebrow">COMPANY</div>
+<h2>運営情報</h2>
 <div class="info">
 <div><b>ブランド</b>ZENVARX（ゼンヴァークス）</div>
 <div><b>運営責任者</b>伊藤 和正</div>
 <div><b>事業内容</b>マッチングサービス・競輪予想サービス・ゲーム開発・ホームページ制作</div>
 </div>
-</div></section>
+</div>
+</section>
 </main>
 <footer><div class="wrap">© ZENVARX. ALL RIGHTS RESERVED.</div></footer>
 </body>
