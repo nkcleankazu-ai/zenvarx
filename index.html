@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ZENVARX（ゼンヴァークス）。たすけあいリンク、輪帝、地獄の4冠王を展開。">
+<title>ZENVARX｜ゼンヴァークス</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#090909;color:#f5f0e5;font-family:Arial,"Noto Sans JP",sans-serif;line-height:1.8}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1100px,90%);margin:auto}
+header{height:75px;border-bottom:1px solid #40351f;display:flex;align-items:center}
+nav{display:flex;justify-content:space-between;align-items:center;width:100%}
+.logo{font-size:25px;font-weight:900;letter-spacing:5px;color:#d8b66b}
+nav a{font-size:13px;margin-left:22px}
+.hero{min-height:570px;display:flex;align-items:center;background:radial-gradient(ellipse at 80% 40%,#59421d55,transparent 50%)}
+.hero small,.eyebrow{color:#d8b66b;letter-spacing:5px}
+h1{font-size:clamp(45px,9vw,88px);line-height:1.15;letter-spacing:5px;margin:20px 0}
+h1 span{color:#d8b66b}
+.hero p{color:#c8c0b1;max-width:600px}
+.btn{display:inline-block;border:1px solid #d8b66b;color:#e5c982;padding:12px 28px;margin-top:25px}
+section{padding:85px 0}
+h2{font-size:30px;letter-spacing:3px}
+.lead{color:#bbb;max-width:750px}
+.projects{background:#101010}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:35px}
+.card{border:1px solid #514329;background:linear-gradient(145deg,#1b1915,#101010);padding:28px;min-height:290px;display:flex;flex-direction:column;transition:.2s}
+.card:hover{border-color:#e3c477;transform:translateY(-4px)}
+.card small{color:#d8b66b;letter-spacing:2px}
+.card h3{font-size:24px;margin:30px 0 10px}
+.card p{font-size:14px;color:#bbb}
+.status{margin-top:auto;color:#d8b66b;font-size:12px;letter-spacing:2px}
+.game{background:linear-gradient(145deg,#292014,#111)}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.emblem{border:1px solid #806638;color:#d8b66b;font-size:100px;text-align:center;padding:55px;font-weight:900}
+.info{border-top:1px solid #514329;margin-top:25px}
+.info div{padding:12px 0;border-bottom:1px solid #514329;font-size:14px}
+.info b{display:inline-block;width:130px;color:#d8b66b}
+footer{border-top:1px solid #40351f;padding:25px 0;color:#888;font-size:12px}
+@media(max-width:700px){.cards{grid-template-columns:1fr}.about{grid-template-columns:1fr}.hero{min-height:500px}section{padding:60px 0}nav a{margin-left:10px;font-size:11px}.emblem{font-size:75px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="logo" href="#">ZENVARX</a>
+<div><a href="#projects">PROJECTS</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></div>
+</nav></div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+<small>CREATE THE NEXT VALUE.</small>
+<h1>可能性を、<br><span>かたちに。</span></h1>
+<p>人と人をつなぐサービスから、新しいエンターテインメントまで。ZENVARXは、アイデアを行動に変え、新しい価値を生み出します。</p>
+<a class="btn" href="#projects">事業・プロジェクトを見る　↘</a>
+</div></section>
+
+<section><div class="wrap">
+<div class="eyebrow">OUR VISION</div>
+<h2>挑戦から、新しい価値を。</h2>
+<p class="lead">ZENVARX（ゼンヴァークス）は、暮らしを支えるサービスと、人の心を動かすエンターテインメントの両方に挑戦するブランドです。それぞれの事業を育て、次の可能性を切り拓きます。</p>
+</div></section>
+
+<section class="projects" id="projects"><div class="wrap">
+<div class="eyebrow">OUR PROJECTS</div>
+<h2>事業・プロジェクト</h2>
+<div class="cards">
+<a class="card" href="https://tasukeai-link.vercel.app" target="_blank">
+<small>01 / MATCHING SERVICE</small>
+<h3>たすけあいリンク</h3>
+<p>助けたい人と、助けを必要とする人をつなぐ。暮らしの困りごとや仕事の依頼をつなぐマッチングサービス。</p>
+<span class="status">SERVICE　↗</span>
+</a>
+<a class="card" href="https://rintei-keirin-qgwc.vercel.app" target="_blank">
+<small>02 / KEIRIN</small>
+<h3>輪帝 RINTEI</h3>
+<p>「勝負を制する、輪の力。」レース展開を読み解く競輪予想サービス。</p>
+<span class="status">SERVICE　↗</span>
+</a>
+<div class="card game">
+<small>03 / GAME DEVELOPMENT</small>
+<h3>地獄の4冠王</h3>
+<p>TikTok LIVE連動を目指す軽量2Dブラウザゲーム。競馬ステージから開発し、競輪・競艇・オートへ展開予定。</p>
+<span class="status">IN DEVELOPMENT</span>
+</div>
+</div></div></section>
+
+<section id="about"><div class="wrap about">
+<div><div class="eyebrow">ABOUT ZENVARX</div><h2>ZENVARXについて</h2>
+<p class="lead">人のつながりを生む仕組みと、心を動かすエンターテインメント。分野を越えた企画・開発・運営を通じて、新しい体験と価値を届けます。</p></div>
+<div class="emblem">ZV</div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+<div class="eyebrow">COMPANY</div><h2>運営情報</h2>
+<div class="info">
+<div><b>ブランド</b>ZENVARX（ゼンヴァークス）</div>
+<div><b>運営責任者</b>伊藤 和正</div>
+<div><b>事業内容</b>マッチングサービス・競輪予想サービス・ゲーム開発</div>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap">© ZENVARX. ALL RIGHTS RESERVED.</div></footer>
+</body>
+</html>
