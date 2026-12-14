@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -349,74 +350,139 @@ function drawStadium(){
  ctx.textAlign="left";
 }
 function horseShape(h,x,y,angle,scale,phase,isPlayer){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
- const gallop=Math.sin(phase),lift=Math.max(0,Math.sin(phase*2)),bob=lift*2.8;
- ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(1,37,42,8,0,0,Math.PI*2);ctx.fill();
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(angle);
+ ctx.scale(scale,scale);
+
+ // 走行周期：脚の振りと胴体・首・騎手を同じリズムで動かす
+ const cycle=phase;
+ const gallop=Math.sin(cycle);
+ const lift=Math.max(0,Math.sin(cycle*2));
+ const bodyBob=lift*4.2;
+ const bodyPitch=Math.sin(cycle)*1.8;
+ const headNod=Math.sin(cycle+0.7)*3.2;
+ const riderBob=Math.sin(cycle*2+0.5)*2.5;
+
+ // 地面の影
+ ctx.fillStyle="rgba(0,0,0,.32)";
+ ctx.beginPath();ctx.ellipse(1,40,43,8,0,0,Math.PI*2);ctx.fill();
 
  // 尻尾
+ ctx.save();
+ ctx.rotate(Math.sin(cycle-0.8)*.13);
  ctx.strokeStyle=h.mane;ctx.lineWidth=7;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(-29,-5+bob);ctx.bezierCurveTo(-42,-8+gallop*8,-48,-22+gallop*7,-57,-19+gallop*9);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-29,-5+bodyBob);
+ ctx.bezierCurveTo(-42,-8+gallop*8,-48,-22+gallop*10,-57,-19+gallop*12);
+ ctx.stroke();ctx.restore();
 
  // 遠側の脚
  for(let i=0;i<2;i++){
-  const front=i===1,hip=front?18:-19,swing=Math.sin(phase+(front?Math.PI:0))*17;
-  ctx.strokeStyle=shadeHorse(h.color,-25);ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";
-  ctx.beginPath();ctx.moveTo(hip,-1+bob);ctx.lineTo(hip+(front?8:-7)+swing*.45,17+bob);ctx.lineTo(hip+(front?12:-12)+swing,35+bob);ctx.stroke();
-  ctx.strokeStyle="#211b17";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(hip+(front?12:-12)+swing-3,36+bob);ctx.lineTo(hip+(front?12:-12)+swing+5,36+bob);ctx.stroke();
+  const front=i===1,hip=front?18:-19;
+  const swing=Math.sin(cycle+(front?Math.PI:0)+Math.PI)*22;
+  const knee=hip+(front?8:-7)+swing*.48;
+  const foot=hip+(front?12:-12)+swing;
+  const tuck=Math.max(0,Math.cos(cycle+(front?0:Math.PI)))*8;
+  ctx.strokeStyle=shadeHorse(h.color,-30);
+  ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(hip,-1+bodyBob);
+  ctx.lineTo(knee,17+bodyBob-tuck*.35);
+  ctx.lineTo(foot,35+bodyBob-tuck);ctx.stroke();
+  ctx.strokeStyle="#211b17";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(foot-3,36+bodyBob-tuck);
+  ctx.lineTo(foot+5,36+bodyBob-tuck);ctx.stroke();
  }
 
- // 胴体
+ // 胴体の上下動
+ ctx.save();
+ ctx.translate(0,bodyBob);
+ ctx.rotate(bodyPitch*.008);
  ctx.fillStyle=h.color;ctx.beginPath();
- ctx.moveTo(-34,-8+bob);ctx.quadraticCurveTo(-39,-24+bob,-18,-23+bob);
- ctx.quadraticCurveTo(3,-29+bob,23,-18+bob);ctx.quadraticCurveTo(39,-10+bob,33,4+bob);
- ctx.quadraticCurveTo(18,16+bob,-17,13+bob);ctx.quadraticCurveTo(-36,10+bob,-34,-8+bob);ctx.fill();
- ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();ctx.ellipse(-12,-15+bob,16,6,-.12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="rgba(0,0,0,.14)";ctx.beginPath();ctx.ellipse(19,-4+bob,13,12,-.3,0,Math.PI*2);ctx.fill();
+ ctx.moveTo(-34,-8);ctx.quadraticCurveTo(-39,-24,-18,-23);
+ ctx.quadraticCurveTo(3,-29,23,-18);ctx.quadraticCurveTo(39,-10,33,4);
+ ctx.quadraticCurveTo(18,16,-17,13);ctx.quadraticCurveTo(-36,10,-34,-8);
+ ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.16)";
+ ctx.beginPath();ctx.ellipse(-12,-15,16,6,-.12,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="rgba(0,0,0,.14)";
+ ctx.beginPath();ctx.ellipse(19,-4,13,12,-.3,0,Math.PI*2);ctx.fill();
 
- // 首・頭
+ // 首と頭の振り
+ ctx.save();
+ ctx.translate(20,-17);
+ ctx.rotate(headNod*.012);
+ ctx.translate(-20,17);
  ctx.fillStyle=h.color;ctx.beginPath();
- ctx.moveTo(15,-17+bob);ctx.quadraticCurveTo(25,-31+bob,29,-47+bob);
- ctx.quadraticCurveTo(33,-57+bob,45,-51+bob);ctx.quadraticCurveTo(48,-44+bob,43,-35+bob);
- ctx.quadraticCurveTo(36,-22+bob,29,-9+bob);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.ellipse(46,-49+bob,13,8,-.25,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=shadeHorse(h.color,-18);ctx.beginPath();ctx.ellipse(55,-46+bob,5,4,-.2,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#17120f";ctx.beginPath();ctx.arc(49,-52+bob,2.2,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#302018";ctx.beginPath();ctx.moveTo(37,-54+bob);ctx.lineTo(34,-68+bob);ctx.lineTo(42,-57+bob);ctx.fill();
- ctx.beginPath();ctx.moveTo(45,-56+bob);ctx.lineTo(49,-67+bob);ctx.lineTo(51,-54+bob);ctx.fill();
+ ctx.moveTo(15,0);ctx.quadraticCurveTo(25,-14,29,-30);
+ ctx.quadraticCurveTo(33,-40,45,-34);ctx.quadraticCurveTo(48,-27,43,-18);
+ ctx.quadraticCurveTo(36,-5,29,8);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.ellipse(46,-32,13,8,-.25,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=shadeHorse(h.color,-18);
+ ctx.beginPath();ctx.ellipse(55,-29,5,4,-.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#17120f";ctx.beginPath();ctx.arc(49,-35,2.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#302018";ctx.beginPath();ctx.moveTo(37,-37);ctx.lineTo(34,-51);ctx.lineTo(42,-40);ctx.fill();
+ ctx.beginPath();ctx.moveTo(45,-39);ctx.lineTo(49,-50);ctx.lineTo(51,-37);ctx.fill();
 
  // たてがみ
  ctx.strokeStyle=h.mane;ctx.lineWidth=7;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(34,-58+bob);ctx.quadraticCurveTo(20,-48+bob,25,-31+bob);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(34,-41);ctx.quadraticCurveTo(20,-31,25,-14);ctx.stroke();
  ctx.lineWidth=3;
- for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(31-k*2,-52+bob);ctx.quadraticCurveTo(23-k*2,-42+bob,27-k*2,-32+bob+gallop*2);ctx.stroke()}
+ for(let k=0;k<4;k++){
+  ctx.beginPath();ctx.moveTo(31-k*2,-35);
+  ctx.quadraticCurveTo(23-k*2,-25,27-k*2,-15+gallop*2);ctx.stroke();
+ }
+ ctx.restore();
 
  // 鞍とゼッケン
- ctx.fillStyle=isPlayer?"#b89445":"#39485b";ctx.beginPath();ctx.moveTo(-12,-23+bob);
- ctx.quadraticCurveTo(2,-31+bob,17,-20+bob);ctx.lineTo(12,-9+bob);ctx.lineTo(-10,-10+bob);ctx.closePath();ctx.fill();
- ctx.fillStyle=isPlayer?"#f4e0a0":"#e8e8e8";ctx.beginPath();ctx.moveTo(-9,-21+bob);ctx.lineTo(7,-25+bob);ctx.lineTo(11,-15+bob);ctx.lineTo(-7,-13+bob);ctx.closePath();ctx.fill();
+ ctx.fillStyle=isPlayer?"#b89445":"#39485b";
+ ctx.beginPath();ctx.moveTo(-12,-23);ctx.quadraticCurveTo(2,-31,17,-20);
+ ctx.lineTo(12,-9);ctx.lineTo(-10,-10);ctx.closePath();ctx.fill();
+ ctx.fillStyle=isPlayer?"#f4e0a0":"#e8e8e8";
+ ctx.beginPath();ctx.moveTo(-9,-21);ctx.lineTo(7,-25);ctx.lineTo(11,-15);
+ ctx.lineTo(-7,-13);ctx.closePath();ctx.fill();
 
  // 近側の脚
  for(let i=0;i<2;i++){
-  const front=i===1,hip=front?18:-19,swing=Math.sin(phase+(front?0:Math.PI))*20;
-  const knee=hip+(front?8:-7)+swing*.5,foot=hip+(front?12:-12)+swing;
-  const kneeY=17+bob+Math.max(0,-gallop)*3,footY=35+bob-Math.max(0,gallop)*7;
+  const front=i===1,hip=front?18:-19;
+  const swing=Math.sin(cycle+(front?0:Math.PI))*25;
+  const knee=hip+(front?8:-7)+swing*.52;
+  const foot=hip+(front?12:-12)+swing;
+  const tuck=Math.max(0,Math.cos(cycle+(front?0:Math.PI)))*10;
+  const kneeY=17+bodyBob-tuck*.35+Math.max(0,-gallop)*2;
+  const footY=35+bodyBob-tuck;
   ctx.strokeStyle=h.color;ctx.lineWidth=9;ctx.lineCap="round";ctx.lineJoin="round";
-  ctx.beginPath();ctx.moveTo(hip,1+bob);ctx.lineTo(knee,kneeY);ctx.lineTo(foot,footY);ctx.stroke();
-  ctx.strokeStyle=shadeHorse(h.color,-28);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hip+1,4+bob);ctx.lineTo(knee,kneeY);ctx.stroke();
-  ctx.strokeStyle="#211b17";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(foot-4,footY+1);ctx.lineTo(foot+5,footY+1);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(hip,1+bodyBob);ctx.lineTo(knee,kneeY);ctx.lineTo(foot,footY);ctx.stroke();
+  ctx.strokeStyle=shadeHorse(h.color,-28);ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(hip+1,4+bodyBob);ctx.lineTo(knee,kneeY);ctx.stroke();
+  ctx.strokeStyle="#211b17";ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(foot-4,footY+1);ctx.lineTo(foot+5,footY+1);ctx.stroke();
  }
 
- // 騎手
+ // 騎手の前傾と上下動
+ ctx.save();
+ ctx.translate(7,-25+bodyBob+riderBob);
+ ctx.rotate(-.08+Math.sin(cycle*2)*.035);
+ ctx.translate(-7,25);
  ctx.strokeStyle="#25212a";ctx.lineWidth=5;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(-2,-22+bob);ctx.lineTo(13,-8+bob);ctx.lineTo(20,2+bob);ctx.stroke();
- ctx.fillStyle="#17171d";ctx.fillRect(17,0+bob,8,4);
+ ctx.beginPath();ctx.moveTo(-2,-22);ctx.lineTo(13,-8);ctx.lineTo(20,2);ctx.stroke();
+ ctx.fillStyle="#17171d";ctx.fillRect(17,0,8,4);
  ctx.fillStyle=isPlayer?"#d5a94f":"#34465e";ctx.beginPath();
- ctx.moveTo(-5,-26+bob);ctx.lineTo(4,-43+bob);ctx.lineTo(19,-40+bob);ctx.lineTo(22,-23+bob);ctx.lineTo(8,-18+bob);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#e5bc96";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(15,-37+bob);ctx.lineTo(28,-43+bob);ctx.lineTo(43,-47+bob);ctx.stroke();
- ctx.strokeStyle="#2a211a";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(27,-43+bob);ctx.lineTo(53,-48+bob);ctx.stroke();
- ctx.fillStyle="#d9a780";ctx.beginPath();ctx.arc(7,-49+bob,6.5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=isPlayer?"#e5c56f":"#303b50";ctx.beginPath();ctx.arc(7,-51+bob,7,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(7,-52+bob,10,3);
- if(isPlayer){ctx.strokeStyle="#f6dc8b";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-1+bob,46,26,0,0,Math.PI*2);ctx.stroke()}
+ ctx.moveTo(-5,-26);ctx.lineTo(4,-43);ctx.lineTo(19,-40);
+ ctx.lineTo(22,-23);ctx.lineTo(8,-18);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#e5bc96";ctx.lineWidth=4;ctx.beginPath();
+ ctx.moveTo(15,-37);ctx.lineTo(28,-43);ctx.lineTo(43,-47);ctx.stroke();
+ ctx.strokeStyle="#2a211a";ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(27,-43);ctx.lineTo(53,-48);ctx.stroke();
+ ctx.fillStyle="#d9a780";ctx.beginPath();ctx.arc(7,-49,6.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=isPlayer?"#e5c56f":"#303b50";ctx.beginPath();
+ ctx.arc(7,-51,7,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(7,-52,10,3);
+ ctx.restore();
+
+ ctx.restore();
+ if(isPlayer){
+  ctx.strokeStyle="#f6dc8b";ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(0,0,46,26,0,0,Math.PI*2);ctx.stroke();
+ }
  ctx.restore();
 }
 function shadeHorse(hex,amount){
