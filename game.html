@@ -58,9 +58,9 @@ button:disabled{background:#39443b;color:#b7c0b6}
 <div class="num">STAGE 02</div>
 <div class="emoji">🚴</div>
 <h2>競輪</h2>
-<p class="desc">バンクで位置取りと仕掛けを競う。</p>
+<p class="desc">バンクで位置取りと仕掛けを競う。4周2000m。</p>
 </div>
-<button id="b2" onclick="locked(2)">あと2勝で解放</button>
+<button id="b2" onclick="openKeirin()">あと2勝で解放</button>
 </section>
 
 <section class="card">
@@ -85,7 +85,7 @@ button:disabled{background:#39443b;color:#b7c0b6}
 </div>
 
 <div class="foot">
-ステージ2〜4は順番に制作します。<br>
+ステージ2「競輪」制作開始。ステージ3・4は順次追加します。<br>
 勝利数はこの端末のブラウザに保存されます。
 </div>
 </div>
@@ -94,8 +94,16 @@ button:disabled{background:#39443b;color:#b7c0b6}
 const wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
 document.getElementById("wins").textContent=wins+"勝";
 
+function openKeirin(){
+if(wins>=2){
+location.href="./keirin.html";
+}else{
+alert("累計2勝で競輪が解放されます。現在："+wins+"勝");
+}
+}
+
 function locked(stage){
-const need={2:2,3:3,4:5}[stage];
+const need={3:3,4:5}[stage];
 if(wins<need){
 alert("累計"+need+"勝で解放されます。現在："+wins+"勝");
 }else{
@@ -103,7 +111,7 @@ alert("この競技は現在制作中です。完成後にプレイできます�
 }
 }
 
-document.getElementById("b2").textContent=wins>=2?"解放条件達成・制作中":"あと"+(2-wins)+"勝で解放";
+document.getElementById("b2").textContent=wins>=2?"競輪に挑戦する":"あと"+(2-wins)+"勝で解放";
 document.getElementById("b3").textContent=wins>=3?"解放条件達成・制作中":"あと"+(3-wins)+"勝で解放";
 document.getElementById("b4").textContent=wins>=5?"解放条件達成・制作中":"あと"+(5-wins)+"勝で解放";
 </script>
