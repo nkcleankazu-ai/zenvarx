@@ -49,6 +49,14 @@ main{max-width:1200px;margin:auto;padding:10px}
 .choiceField label{font-size:11px;color:#d8c58e}
 .choiceField select{width:100%;padding:12px 10px;border:1px solid #9a895e;border-radius:8px;background:#101a14;color:#fff;font-size:14px}
 .choicePreview{margin-top:8px;padding:9px;background:#0c1510;border-radius:7px;color:#c8d1c5;font-size:11px;line-height:1.6}
+.horseCards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.horseCard{padding:12px 9px;text-align:left;border:1px solid #536b55;border-radius:9px;background:#101b15;color:#fff;min-height:68px}
+.horseCard strong{display:block;color:#ead18e;font-size:13px}
+.horseCard small{display:block;color:#b7c2b4;font-size:10px;margin-top:4px}
+.horseCard.active{border:2px solid #e5c36e;background:#34452f}
+.horseCard:disabled{opacity:.35}
+#horsePreview{height:190px;width:100%;border-radius:9px;overflow:hidden;background:linear-gradient(#9cb8c4,#314d37);margin-top:9px}
+#horsePreview canvas{width:100%;height:100%;display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .stat{background:#0c1510;padding:8px;text-align:center;border-radius:6px}
 .stat small{display:block;font-size:9px;color:#aab5a8}
@@ -118,13 +126,14 @@ main{max-width:1200px;margin:auto;padding:10px}
   <h2>馬・騎手セレクト / YOUR TEAM</h2>
   <div class="selectionGrid">
    <div class="choiceField">
-    <label for="horseSelect">🏇 競走馬を選ぶ</label>
-    <select id="horseSelect">
-     <option value="0">サラブレッド・鹿毛</option>
-     <option value="1">重戦車・黒鹿毛</option>
-     <option value="2">白銀の名馬・芦毛</option>
-     <option value="3">漆黒の疾風・青毛</option>
-    </select>
+    <label>🏇 実際の3D馬モデルを選ぶ</label>
+    <div class="horseCards" id="horseCards">
+     <button class="horseCard" data-horse="0"><strong>Arabian Horse</strong><small>アラビアンホース</small></button>
+     <button class="horseCard active" data-horse="1"><strong>Race Horse</strong><small>サラブレッド競走馬</small></button>
+     <button class="horseCard" data-horse="2"><strong>Shetland Pony</strong><small>シェットランドポニー</small></button>
+     <button class="horseCard" data-horse="3"><strong>War Horse</strong><small>ウォーホース</small></button>
+     <button class="horseCard" data-horse="4"><strong>Western Horse</strong><small>ウエスタンホース</small></button>
+    </div>
    </div>
    <div class="choiceField">
     <label for="jockeySelect">🏇 騎手を選ぶ</label>
@@ -137,7 +146,8 @@ main{max-width:1200px;margin:auto;padding:10px}
     </select>
    </div>
   </div>
-  <div class="choicePreview" id="selectionPreview">選択中：サラブレッド・鹿毛 × ゴールドスター<br>馬の毛色・体格と騎手の勝負服が変わります。</div>
+  <div id="horsePreview"></div>
+  <div class="choicePreview" id="selectionPreview">選択中：Race Horse × ゴールドスター</div>
   <p class="note">レース開始前に選択できます。レース中は変更できません。</p>
  </section>
 
@@ -329,14 +339,17 @@ function buildHurdle(distance,type){
 }
 [[260,"hedge"],[570,"water"],[890,"brush"],[1240,"rail"],[1570,"hedge"],[1900,"water"],[2250,"brush"],[2580,"rail"],[2840,"hedge"]].forEach(([d,k])=>buildHurdle(d,k));
 
-let horseTemplate=null,horseClips=[],racers=[],player=null;
-let selectedHorse=0,selectedJockey=0;
-const horseChoices=[
- {name:"サラブレッド・鹿毛",tint:0x98512f,sx:1,sy:1,sz:1},
- {name:"重戦車・黒鹿毛",tint:0x38251d,sx:1.12,sy:1.02,sz:1.12},
- {name:"白銀の名馬・芦毛",tint:0xb8b8b2,sx:.98,sy:1,sz:1},
- {name:"漆黒の疾風・青毛",tint:0x17191c,sx:.96,sy:1.03,sz:.98}
+const horseCatalog=[
+ {name:"Arabian Horse",file:"arabian-horse.glb"},
+ {name:"Race Horse",file:"race-horse.glb"},
+ {name:"Shetland Pony",file:"shetland-pony.glb"},
+ {name:"War Horse",file:"war-horse.glb"},
+ {name:"Western Horse",file:"western-horse.glb"}
 ];
+const horseAssets=[];
+let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
+let horseTemplate=null,horseClips=[],racers=[],player=null;
+let selectedHorse=1,selectedJockey=0;
 const jockeyChoices=[
  {name:"ゴールドスター",shirt:0xc49b35,helmet:0xf0d47a},
  {name:"ブルーインパクト",shirt:0x1766b0,helmet:0xe8e8e8},
@@ -423,25 +436,20 @@ function addRider(model,color,helmetColor){
 }
 function makeRacer(isPlayer,index){
  const root=new THREE.Group();
- const model=SkeletonUtils.clone(horseTemplate);
- const horseChoice=isPlayer?horseChoices[selectedHorse]:horseChoices[index%horseChoices.length];
+ const asset=horseAssets[isPlayer?selectedHorse:(index%horseAssets.length)];
+ const model=SkeletonUtils.clone(asset.scene);
+ const clips=asset.animations;
  const jockeyChoice=isPlayer?jockeyChoices[selectedJockey]:jockeyChoices[(index+1)%jockeyChoices.length];
- model.traverse(o=>{
-  if(o.isMesh&&o.material){
-   const tint=m=>{const c=m.clone();if(c.color)c.color.setHex(horseChoice.tint);return c};
-   o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);
-  }
- });
  const box=new THREE.Box3().setFromObject(model);
  const size=new THREE.Vector3();box.getSize(size);
  const scale=2.35/Math.max(size.y,.01);
- model.scale.set(scale*horseChoice.sx,scale*horseChoice.sy,scale*horseChoice.sz);
+ model.scale.setScalar(scale);
  const scaledBox=new THREE.Box3().setFromObject(model);
  model.position.y-=scaledBox.min.y;
  addRider(model,jockeyChoice.shirt,jockeyChoice.helmet);
  root.add(model);scene.add(root);
  const mixer=new THREE.AnimationMixer(model);
- const gallop=horseClips.find(c=>/gallop/i.test(c.name))||horseClips.find(c=>/trot/i.test(c.name))||horseClips[0];
+ const gallop=clips.find(c=>/gallop/i.test(c.name))||clips.find(c=>/trot/i.test(c.name))||clips.find(c=>/walk/i.test(c.name))||clips[0];
  if(gallop)mixer.clipAction(gallop).play();
  return {root,model,mixer,isPlayer,index,progress:0,lane:isPlayer?0:(index-2)*2.5,pace:17+index*.45};
 }
@@ -450,17 +458,40 @@ function createRacers(){
  for(let i=0;i<4;i++)racers.push(makeRacer(i===0,i));
  player=racers[0];placeRacers();updateHUD();
 }
+function initHorsePreview(){
+ const host=$("horsePreview");previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0x7898a0);
+ previewCamera=new THREE.PerspectiveCamera(38,host.clientWidth/190,.1,100);
+ previewRenderer=new THREE.WebGLRenderer({antialias:true});
+ previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));previewRenderer.setSize(host.clientWidth,190);
+ previewRenderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(previewRenderer.domElement);
+ previewScene.add(new THREE.HemisphereLight(0xffffff,0x46563c,2));
+ const key=new THREE.DirectionalLight(0xffe6bd,2.5);key.position.set(3,7,5);previewScene.add(key);
+}
+function setHorsePreview(){
+ if(!previewRenderer||!horseAssets[selectedHorse])return;
+ if(previewModel)previewScene.remove(previewModel);
+ previewModel=SkeletonUtils.clone(horseAssets[selectedHorse].scene);
+ const box=new THREE.Box3().setFromObject(previewModel),size=new THREE.Vector3(),center=new THREE.Vector3();
+ box.getSize(size);box.getCenter(center);const scale=2.5/Math.max(size.y,.01);
+ previewModel.scale.setScalar(scale);previewModel.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+ previewScene.add(previewModel);const d=Math.max(size.x,size.y,size.z)*scale;
+ previewCamera.position.set(d*1.1,d*.65,d*1.7);previewCamera.lookAt(0,d*.42,0);
+}
 function updateSelectionPreview(){
- const h=horseChoices[selectedHorse],j=jockeyChoices[selectedJockey];
- $("selectionPreview").innerHTML="選択中：<strong>"+h.name+"</strong> × <strong>"+j.name+"</strong><br>馬の毛色・体格と騎手の勝負服に反映されます。";
+ const h=horseCatalog[selectedHorse],j=jockeyChoices[selectedJockey];
+ $("selectionPreview").innerHTML="選択中："+h.name+" × "+j.name+"<br>この3Dモデルがプレイヤーの馬になります。";
+ document.querySelectorAll("[data-horse]").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.horse)===selectedHorse));
+ setHorsePreview();
+}
+function chooseHorse(index){
+ if(running||countdown||!horseAssets[index])return;
+ selectedHorse=index;updateSelectionPreview();if(modelReady)createRacers();
+ log("使用馬を変更："+horseCatalog[index].name);
 }
 function applySelection(){
  if(running||countdown)return;
- selectedHorse=Number($("horseSelect").value);
- selectedJockey=Number($("jockeySelect").value);
- updateSelectionPreview();
- if(modelReady)createRacers();
- log("騎乗チーム変更："+horseChoices[selectedHorse].name+" / "+jockeyChoices[selectedJockey].name);
+ selectedJockey=Number($("jockeySelect").value);updateSelectionPreview();
+ if(modelReady)createRacers();log("騎手を変更："+jockeyChoices[selectedJockey].name);
 }
 function placeRacers(){
  racers.forEach(r=>{
@@ -468,19 +499,22 @@ function placeRacers(){
   r.root.position.set(p.x,0,p.z);r.root.rotation.y=Math.atan2(p.tx,p.tz);
  });
 }
-function loadHorse(){
- new GLTFLoader().load("./race-horse.glb",gltf=>{
-  horseTemplate=gltf.scene;horseClips=gltf.animations||[];
-  horseTemplate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  modelReady=true;$("loading").textContent="競走馬の読み込み完了";
-  $("startBtn").disabled=false;$("message").textContent="準備完了。STARTを押して発走！";
-  log("3D競走馬を読み込みました。");createRacers();
- },undefined,error=>{
-  console.error(error);
-  $("loading").textContent="馬モデルを読み込めません。race-horse.glbの配置を確認してください。";
-  $("message").textContent="馬モデルの読み込みエラー";
-  log("race-horse.glbの読み込みに失敗しました。");
- });
+async function loadHorse(){
+ const loader=new GLTFLoader();$("loading").textContent="5種類の3D馬モデルを読み込んでいます...";
+ const results=await Promise.all(horseCatalog.map(item=>new Promise(resolve=>{
+  loader.load("./"+item.file,gltf=>{
+   gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   resolve({scene:gltf.scene,animations:gltf.animations||[],ok:true});
+  },undefined,error=>{console.error(item.file,error);resolve({ok:false})});
+ })));
+ results.forEach((asset,i)=>{if(asset.ok)horseAssets[i]=asset});
+ const count=horseAssets.filter(Boolean).length;
+ if(!count){$("loading").textContent="馬モデルを読み込めません。GitHubのGLB配置を確認してください。";$("message").textContent="馬モデル読み込みエラー";return}
+ if(!horseAssets[selectedHorse])selectedHorse=horseAssets.findIndex(Boolean);
+ modelReady=true;$("loading").textContent=count+"種類の3D馬モデル読み込み完了";
+ $("startBtn").disabled=false;$("message").textContent="馬と騎手を選んでSTART！";
+ document.querySelectorAll("[data-horse]").forEach(btn=>{const i=Number(btn.dataset.horse);btn.disabled=!horseAssets[i];if(!horseAssets[i])btn.querySelector("small").textContent="読み込み失敗"});
+ initHorsePreview();updateSelectionPreview();createRacers();log(count+"種類の実際の馬モデルを読み込みました。");
 }
 
 function checkObstacles(){
@@ -614,6 +648,7 @@ function frame(t){
  const dt=lastTime?Math.min((t-lastTime)/1000,.04):0;
  lastTime=t;
  racers.forEach(r=>r.mixer.update(dt));
+ if(previewModel){previewModel.rotation.y+=dt*.35;previewRenderer.render(previewScene,previewCamera);}
  if(running){
   updatePlayer(dt);updateNPC(dt);
   if(distance>=totalDistance){distance=totalDistance;finishRace()}
@@ -655,7 +690,7 @@ window.addEventListener("keyup",e=>{
 });
 
 $("startBtn").addEventListener("click",startSequence);
-$("horseSelect").addEventListener("change",applySelection);
+document.querySelectorAll("[data-horse]").forEach(btn=>btn.addEventListener("click",()=>chooseHorse(Number(btn.dataset.horse))));
 $("jockeySelect").addEventListener("change",applySelection);
 updateSelectionPreview();
 
@@ -696,6 +731,7 @@ document.querySelectorAll("[data-gift]").forEach(btn=>{
 new ResizeObserver(()=>{
  const w=arena.clientWidth,h=arena.clientHeight;
  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+ if(previewRenderer){const pw=$("horsePreview").clientWidth;previewCamera.aspect=pw/190;previewCamera.updateProjectionMatrix();previewRenderer.setSize(pw,190);}
 }).observe(arena);
 camera.position.set(0,12,30);camera.lookAt(0,0,0);
 loadHorse();
