@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -7,15 +8,15 @@
 <title>地獄の4冠王 STAGE 02 競輪</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101812;color:white;font-family:Arial,"Noto Sans JP",sans-serif}
-header{padding:14px;text-align:center;background:#17231c;border-bottom:1px solid #b99a58;color:#e4c77e;font-weight:bold;letter-spacing:3px}
+body{margin:0;background:#0c1510;color:#fff;font-family:Arial,"Noto Sans JP",sans-serif}
+header{padding:14px;text-align:center;background:#17231c;border-bottom:1px solid #c4a45b;color:#e4c77e;font-weight:bold;letter-spacing:3px}
 main{max-width:1000px;margin:auto;padding:10px}
 h1{text-align:center;color:#f2d58c;font-size:25px}
 .sub{text-align:center;color:#b9c5b8;font-size:11px}
-#arena{position:relative;width:100%;height:min(62vh,570px);min-height:360px;background:#18251d;border:1px solid #b99a58;border-radius:12px;overflow:hidden}
+#arena{position:relative;width:100%;height:min(65vh,620px);min-height:370px;background:#17251c;border:1px solid #b99a58;border-radius:12px;overflow:hidden}
 canvas{width:100%;height:100%;display:block}
-#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
-.stat{background:#07110ddd;border:1px solid #b99a58;border-radius:7px;padding:7px 10px;font-size:11px}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
+.stat{background:#07110ddd;border:1px solid #b99a58;border-radius:7px;padding:7px 9px;font-size:10px}
 .stat b{display:block;color:#f2d58c;font-size:17px}
 #message{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#07110ddd;padding:9px 15px;border-radius:20px;border:1px solid #b99a58;font-size:12px;white-space:nowrap}
 #start{position:absolute;inset:0;background:#07110dcc;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
@@ -25,10 +26,16 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .controls button{min-height:65px;background:#294333;color:white;border:1px solid #80916e;touch-action:none}
 .controls button:nth-child(2){background:#745329;color:white}
-.controls button:active{background:#bd9147}
+.controls button:active{background:#bd9147;transform:scale(.97)}
 .note{font-size:10px;color:#b8c3b5;line-height:1.8}
 #log{height:65px;overflow:auto;font-size:11px;color:#d5d9d1}
-@media(max-width:500px){#arena{height:55vh;min-height:340px}.stat{padding:6px;font-size:9px}.stat b{font-size:14px}}
+.meter{height:9px;background:#303b32;border-radius:10px;overflow:hidden;margin-top:6px}
+#staminaBar{height:100%;width:100%;background:linear-gradient(90deg,#d6b64e,#65c77b);transition:width .1s}
+@media(max-width:500px){
+#arena{height:57vh;min-height:350px}
+.stat{padding:6px;font-size:9px}
+.stat b{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -36,6 +43,7 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 <main>
 <h1>STAGE 02　競輪</h1>
 <p class="sub">BANK RACE / 2000 METERS / 4 LAPS</p>
+
 <div id="arena">
 <canvas id="game"></canvas>
 <div id="hud">
@@ -47,13 +55,14 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 <div id="message">発走準備中</div>
 <div id="start">
 <div>
-<h2 id="result">競輪ステージ</h2>
-<p class="note">バンクを4周。位置取りと加速でライバルを抜け！</p>
+<h2 id="result">🏁 競輪ステージ</h2>
+<p class="note">本格バンクを4周。位置取りと加速でライバル6人を抜き去れ！</p>
 <button id="startBtn">レース開始</button>
 <p class="note" id="record"></p>
 </div>
 </div>
 </div>
+
 <section class="panel">
 <h3>PLAYER CONTROL</h3>
 <div class="controls">
@@ -61,147 +70,451 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 <button id="accelerate">▲ 加速</button>
 <button id="right">右へ ▶</button>
 </div>
-<p class="note">左右でバンク内の位置を移動。加速ボタンを押し続けてスピードを上げよう。スタミナは加速中に減少し、離すと回復。</p>
+<p class="note">左右で走行ラインを変更。加速を押し続けると速度が上がるが、スタミナを消費する。離すと回復する。</p>
+<div class="note">STAMINA / スタミナ</div>
+<div class="meter"><div id="staminaBar"></div></div>
 </section>
+
 <section class="panel">
 <h3>レース状況</h3>
 <div id="log">競輪場へようこそ。ライバル6人とのレースです。</div>
 </section>
+
 <section class="panel">
 <button onclick="location.href='./game.html'" style="width:100%">ステージ選択へ戻る</button>
 </section>
 </main>
+
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 const $=id=>document.getElementById(id);
-let W=0,H=0,running=false,finished=false,last=0;
+
+let W=0,H=0;
+let running=false,finished=false,last=0;
 let distance=0,speed=0,stamina=100,lane=0;
 let wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
-let player={progress:0,lane:0};
 let rivals=[];
 let keys={left:false,right:false,go:false};
+let raceTime=0;
+let particles=[];
 const total=2000;
+const colors=["#e94c42","#f2d34f","#42a6df","#eeeeee","#a56be0","#45bd76"];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
 function resize(){
 const rect=canvas.getBoundingClientRect();
-W=canvas.width=Math.max(1,rect.width*devicePixelRatio);
-H=canvas.height=Math.max(1,rect.height*devicePixelRatio);
-ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+const dpr=Math.min(window.devicePixelRatio||1,2);
+canvas.width=Math.max(1,Math.floor(rect.width*dpr));
+canvas.height=Math.max(1,Math.floor(rect.height*dpr));
+ctx.setTransform(dpr,0,0,dpr,0,0);
 W=rect.width;H=rect.height;
 draw();
 }
+
 function makeRivals(){
 rivals=[];
-for(let i=0;i<6;i++)rivals.push({
-progress:Math.random()*45,
-lane:(i%3-1)*.65,
-pace:12.5+Math.random()*3.8,
-color:["#e94c42","#f2d34f","#42a6df","#eeeeee","#a56be0","#45bd76"][i]
+for(let i=0;i<6;i++){
+rivals.push({
+progress:Math.random()*25,
+lane:(i%3-1)*.48,
+pace:13.5+Math.random()*2.5,
+color:colors[i],
+number:i+2,
+phase:Math.random()*6.28,
+sprint:0
 });
 }
-function track(){
-const cx=W/2,cy=H*.53,rx=Math.min(W*.39,230),ry=Math.min(H*.34,155);
-ctx.fillStyle="#27683d";ctx.fillRect(0,0,W,H);
-ctx.fillStyle="#858b8a";
-ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="#b6b9b2";
-ctx.beginPath();ctx.ellipse(cx,cy,rx*.77,ry*.67,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="#27683d";
-ctx.beginPath();ctx.ellipse(cx,cy,rx*.69,ry*.59,0,0,Math.PI*2);ctx.fill();
-ctx.strokeStyle="#fff";ctx.lineWidth=2;
-for(let k=0;k<3;k++){
-ctx.beginPath();ctx.ellipse(cx,cy,rx*(.84+k*.07),ry*(.73+k*.07),0,0,Math.PI*2);ctx.stroke();
 }
-ctx.strokeStyle="#d7c58b";ctx.lineWidth=3;
-ctx.beginPath();ctx.ellipse(cx,cy,rx*.77,ry*.67,0,0,Math.PI*2);ctx.stroke();
+
+function rounded(x,y,w,h,r){
+ctx.beginPath();
+ctx.roundRect(x,y,w,h,r);
+}
+
+function stadium(){
+const sky=ctx.createLinearGradient(0,0,0,H);
+sky.addColorStop(0,"#344b42");
+sky.addColorStop(.45,"#1d3328");
+sky.addColorStop(1,"#14251c");
+ctx.fillStyle=sky;
+ctx.fillRect(0,0,W,H);
+
+const cx=W/2,cy=H*.52;
+const rx=Math.min(W*.39,255);
+const ry=Math.min(H*.34,175);
+
+ctx.save();
+ctx.translate(cx,cy);
+
+ctx.fillStyle="#26362f";
+ctx.beginPath();
+ctx.ellipse(0,0,rx*1.27,ry*1.37,0,0,Math.PI*2);
+ctx.fill();
+
+for(let i=0;i<7;i++){
+ctx.strokeStyle=i%2?"#77847a":"#9b9e91";
+ctx.lineWidth=5;
+ctx.beginPath();
+ctx.ellipse(0,0,rx*(1.06+i*.027),ry*(1.12+i*.04),0,0,Math.PI*2);
+ctx.stroke();
+}
+
+for(let i=0;i<100;i++){
+const a=i/100*Math.PI*2;
+const x=Math.cos(a)*rx*1.2;
+const y=Math.sin(a)*ry*1.3;
+ctx.fillStyle=["#d6d2bd","#e1bd79","#91a6ad","#d77b65"][i%4];
+ctx.beginPath();
+ctx.arc(x,y,2.1+(i%3),0,Math.PI*2);
+ctx.fill();
+}
+
+ctx.fillStyle="#858b88";
+ctx.beginPath();
+ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#b9bcb5";
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.88,ry*.84,0,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#8d3030";
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.82,ry*.78,0,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#e5e2d8";
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.79,ry*.73,0,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#287342";
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.75,ry*.68,0,0,Math.PI*2);
+ctx.fill();
+
+ctx.strokeStyle="#fff";
+ctx.lineWidth=2;
+for(let i=0;i<4;i++){
+ctx.beginPath();
+ctx.ellipse(0,0,rx*(.79+i*.018),ry*(.73+i*.018),0,0,Math.PI*2);
+ctx.stroke();
+}
+
+ctx.strokeStyle="#e8d49c";
+ctx.lineWidth=4;
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.88,ry*.84,0,0,Math.PI*2);
+ctx.stroke();
+
+ctx.strokeStyle="#fff";
+ctx.lineWidth=2;
+ctx.setLineDash([7,8]);
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.84,ry*.80,0,0,Math.PI*2);
+ctx.stroke();
+ctx.setLineDash([]);
+
+ctx.fillStyle="#1b4029";
+ctx.beginPath();
+ctx.ellipse(0,0,rx*.75,ry*.68,0,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle="#e6e4d9";
+ctx.font="bold 12px sans-serif";
+ctx.textAlign="center";
+ctx.fillText("ZENVARX BANK",0,5);
+ctx.fillStyle="#d9c48b";
+ctx.font="bold 9px sans-serif";
+ctx.fillText("2000M VELODROME",0,22);
+
+ctx.restore();
+
+const fx=cx+rx*.88;
+const fy=cy-ry*.84;
 ctx.fillStyle="#fff";
-ctx.font="bold 13px sans-serif";ctx.textAlign="center";
-ctx.fillText("ZENVARX BANK",cx,cy+5);
-ctx.fillStyle="#d7c58b";ctx.fillRect(cx+rx*.74,cy-5,5,ry*.18);
+ctx.fillRect(fx-3,fy-10,6,ry*.18);
+ctx.fillStyle="#d5b56c";
+ctx.fillRect(fx-8,fy-10,16,5);
+ctx.fillStyle="#fff";
+ctx.font="bold 10px sans-serif";
+ctx.textAlign="center";
+ctx.fillText("FINISH",fx,fy-17);
+
+for(let i=0;i<5;i++){
+const x=W*.12+i*W*.19;
+ctx.fillStyle="#d9d6c9";
+ctx.fillRect(x,H*.12,2,15);
+ctx.fillStyle=["#e94c42","#f2d34f","#42a6df","#fff"][i%4];
+ctx.fillRect(x+2,H*.12,15,8);
 }
-function bike(x,y,color,isPlayer){
-ctx.save();ctx.translate(x,y);
-ctx.strokeStyle="#171b1a";ctx.lineWidth=3;
-ctx.beginPath();ctx.arc(-10,0,7,0,Math.PI*2);ctx.stroke();
-ctx.beginPath();ctx.arc(11,0,7,0,Math.PI*2);ctx.stroke();
-ctx.strokeStyle=color;ctx.lineWidth=3;
-ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-2,-9);ctx.lineTo(5,0);ctx.lineTo(-10,0);ctx.moveTo(-2,-9);ctx.lineTo(11,0);ctx.stroke();
-ctx.strokeStyle="#222";ctx.lineWidth=2;
-ctx.beginPath();ctx.moveTo(-2,-9);ctx.lineTo(2,-16);ctx.lineTo(10,-14);ctx.stroke();
-ctx.fillStyle=color;ctx.beginPath();ctx.arc(2,-19,4,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="#171717";ctx.fillRect(-1,-15,7,8);
-if(isPlayer){ctx.strokeStyle="#ffe28d";ctx.lineWidth=2;ctx.strokeRect(-18,-28,36,36);}
+}
+
+function drawBike(x,y,color,isPlayer,phase,scale=1){
+ctx.save();
+ctx.translate(x,y);
+ctx.scale(scale,scale);
+
+const bob=Math.sin(phase)*1.5;
+ctx.translate(0,bob);
+
+ctx.strokeStyle="#101513";
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.arc(-12,0,8,0,Math.PI*2);
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(12,0,8,0,Math.PI*2);
+ctx.stroke();
+
+ctx.strokeStyle=color;
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.moveTo(-12,0);
+ctx.lineTo(-3,-10);
+ctx.lineTo(5,0);
+ctx.lineTo(-12,0);
+ctx.moveTo(-3,-10);
+ctx.lineTo(12,0);
+ctx.moveTo(5,0);
+ctx.lineTo(3,-10);
+ctx.stroke();
+
+ctx.strokeStyle="#d0d0c5";
+ctx.lineWidth=1;
+ctx.beginPath();
+ctx.moveTo(-12,-8);ctx.lineTo(-12,8);
+ctx.moveTo(12,-8);ctx.lineTo(12,8);
+ctx.moveTo(-20,0);ctx.lineTo(-4,0);
+ctx.moveTo(4,0);ctx.lineTo(20,0);
+ctx.stroke();
+
+ctx.strokeStyle="#171717";
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.moveTo(-3,-10);
+ctx.lineTo(-1,-19);
+ctx.lineTo(9,-18);
+ctx.stroke();
+
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.moveTo(-4,-18);
+ctx.lineTo(5,-25);
+ctx.lineTo(11,-18);
+ctx.lineTo(5,-13);
+ctx.closePath();
+ctx.fill();
+
+ctx.strokeStyle="#222";
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.moveTo(0,-17);
+ctx.lineTo(-6,-10);
+ctx.lineTo(-10,-5);
+ctx.moveTo(2,-17);
+ctx.lineTo(8,-11);
+ctx.lineTo(11,-5);
+ctx.stroke();
+
+ctx.fillStyle="#e4b58b";
+ctx.beginPath();
+ctx.arc(5,-29,5,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.arc(5,-31,5,Math.PI,Math.PI*2);
+ctx.fill();
+ctx.fillRect(1,-30,8,3);
+
+ctx.strokeStyle="#171717";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.moveTo(-2,-17);
+ctx.lineTo(-9,-7);
+ctx.moveTo(3,-17);
+ctx.lineTo(10,-7);
+ctx.stroke();
+
+if(isPlayer){
+ctx.strokeStyle="#ffe28d";
+ctx.lineWidth=2;
+ctx.strokeRect(-22,-39,44,48);
+ctx.fillStyle="#ffe28d";
+ctx.font="bold 8px sans-serif";
+ctx.textAlign="center";
+ctx.fillText("YOU",0,-43);
+}
 ctx.restore();
 }
+
 function draw(){
 if(!W||!H)return;
-track();
-const cx=W/2,cy=H*.53,rx=Math.min(W*.39,230),ry=Math.min(H*.34,155);
-const riders=[...rivals,{progress:distance,lane:lane,color:"#f3d34e",isPlayer:true}];
+stadium();
+
+const cx=W/2,cy=H*.52;
+const rx=Math.min(W*.39,255);
+const ry=Math.min(H*.34,175);
+
+const riders=rivals.map(r=>({...r,isPlayer:false}));
+riders.push({
+progress:distance,
+lane,
+color:"#f3d34e",
+isPlayer:true,
+phase:raceTime*12
+});
+
 riders.sort((a,b)=>a.progress-b.progress);
+
 riders.forEach(r=>{
 const angle=(r.progress/total)*Math.PI*2-Math.PI/2;
-const radX=rx*(.84+r.lane*.055),radY=ry*(.73+r.lane*.055);
-const x=cx+Math.cos(angle)*radX;
-const y=cy+Math.sin(angle)*radY;
-bike(x,y,r.color,r.isPlayer);
+const factor=.80+r.lane*.045;
+const x=cx+Math.cos(angle)*rx*factor;
+const y=cy+Math.sin(angle)*ry*factor;
+const scale=clamp(.75+((y/H)-.3)*.35,.72,1.05);
+drawBike(x,y,r.color,r.isPlayer,r.phase||raceTime*7,scale);
 });
-ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="left";
-ctx.fillText("FINISH",cx+rx*.72,cy-ry*.75);
+
+if(running&&keys.go){
+for(let i=0;i<2;i++){
+particles.push({
+x:cx+Math.random()*W*.2-W*.1,
+y:H*.82+Math.random()*15,
+life:1
+});
 }
+}
+
+particles=particles.filter(p=>p.life>0);
+particles.forEach(p=>{
+ctx.fillStyle="rgba(255,230,160,"+p.life*.4+")";
+ctx.beginPath();
+ctx.arc(p.x,p.y,2,0,Math.PI*2);
+ctx.fill();
+p.life-=.06;
+});
+
+if(running){
+ctx.fillStyle="#ffe28d";
+ctx.font="bold 11px sans-serif";
+ctx.textAlign="center";
+ctx.fillText("RACE IN PROGRESS",W/2,H-12);
+}
+}
+
 function updateHUD(){
 $("distance").textContent=Math.floor(distance)+"m";
 $("speed").textContent=Math.round(speed*3.6)+" km/h";
 $("lap").textContent=Math.min(4,Math.floor(distance/500)+1)+" / 4";
 const rank=1+rivals.filter(r=>r.progress>distance).length;
 $("rank").textContent=rank+"位";
+$("staminaBar").style.width=stamina+"%";
+$("staminaBar").style.background=stamina<25?
+"linear-gradient(90deg,#d84b3e,#e99b3c)":
+"linear-gradient(90deg,#d6b64e,#65c77b)";
 }
+
 function finish(){
-running=false;finished=true;
+running=false;
+finished=true;
 const rank=1+rivals.filter(r=>r.progress>distance).length;
 if(rank===1){
 wins++;
 localStorage.setItem("hell4crown_total_wins",String(wins));
 $("result").textContent="🏆 競輪ステージ優勝！";
-}else $("result").textContent=rank+"位でゴール";
+$("log").textContent="見事な走り！競輪ステージを制覇した！";
+}else{
+$("result").textContent=rank+"位でゴール";
+$("log").textContent="惜しい！もう一度挑戦して1位を目指そう。";
+}
 $("record").textContent="累計勝利："+wins+"勝";
 $("startBtn").textContent="もう一度レース";
 $("start").style.display="flex";
 $("message").textContent="レース終了";
 }
+
 function frame(t){
 requestAnimationFrame(frame);
-const dt=Math.min((t-last)/1000,.04)||0;last=t;
+const dt=Math.min((t-last)/1000,.04)||0;
+last=t;
+
 if(running){
-if(keys.go){speed=Math.min(22,speed+8*dt);stamina=Math.max(0,stamina-5*dt);}
-else{speed=Math.max(8,speed-2*dt);stamina=Math.min(100,stamina+3*dt);}
-if(stamina<=0)speed=Math.min(speed,10);
-if(keys.left)lane=Math.max(-1.5,lane-1.5*dt);
-if(keys.right)lane=Math.min(1.5,lane+1.5*dt);
+raceTime+=dt;
+
+if(keys.go){
+speed=Math.min(25,speed+9*dt);
+stamina=Math.max(0,stamina-6*dt);
+}else{
+speed=Math.max(8,speed-1.5*dt);
+stamina=Math.min(100,stamina+4*dt);
+}
+
+if(stamina<=0)speed=Math.min(speed,11);
+if(keys.left)lane=Math.max(-1.5,lane-1.7*dt);
+if(keys.right)lane=Math.min(1.5,lane+1.7*dt);
+
 distance+=speed*dt;
-player.progress=distance;
-rivals.forEach(r=>{r.progress+=r.pace*dt;});
+rivals.forEach(r=>{
+const gap=distance-r.progress;
+if(gap>80&&Math.random()<.015)r.sprint=2;
+if(r.sprint>0){
+r.progress+=(r.pace+2)*dt;
+r.sprint-=dt;
+}else{
+r.progress+=r.pace*dt;
+}
+});
+
 updateHUD();
 if(distance>=total)finish();
 draw();
 }
 }
+
 function start(){
-distance=0;speed=10;stamina=100;lane=0;
-makeRivals();finished=false;running=true;
+distance=0;
+speed=10;
+stamina=100;
+lane=0;
+raceTime=0;
+particles=[];
+makeRivals();
+finished=false;
+running=true;
+keys={left:false,right:false,go:false};
 $("start").style.display="none";
 $("message").textContent="加速してライバルを抜け！";
-$("log").textContent="スタート！位置取りを確保しよう！";
+$("log").textContent="スタート！ペースを見極めて仕掛けよう！";
+updateHUD();
+draw();
 }
+
 function hold(id,key){
 const el=$(id);
-el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId);});
-["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false));
+el.addEventListener("pointerdown",e=>{
+e.preventDefault();
+keys[key]=true;
+el.setPointerCapture(e.pointerId);
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+el.addEventListener(ev,()=>keys[key]=false);
+});
 }
-hold("left","left");hold("right","right");hold("accelerate","go");
+
+hold("left","left");
+hold("right","right");
+hold("accelerate","go");
+
 $("startBtn").addEventListener("click",start);
 window.addEventListener("resize",resize);
-resize();makeRivals();$("record").textContent="累計勝利："+wins+"勝";
+
+resize();
+makeRivals();
+$("record").textContent="累計勝利："+wins+"勝";
 requestAnimationFrame(frame);
 </script>
 </body>
