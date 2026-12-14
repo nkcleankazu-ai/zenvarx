@@ -50,9 +50,11 @@ main{max-width:1200px;margin:auto;padding:10px}
 .choiceField select{width:100%;padding:12px 10px;border:1px solid #9a895e;border-radius:8px;background:#101a14;color:#fff;font-size:14px}
 .choicePreview{margin-top:8px;padding:9px;background:#0c1510;border-radius:7px;color:#c8d1c5;font-size:11px;line-height:1.6}
 .horseCards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-.horseCard{padding:12px 9px;text-align:left;border:1px solid #536b55;border-radius:9px;background:#101b15;color:#fff;min-height:68px}
-.horseCard strong{display:block;color:#ead18e;font-size:13px}
-.horseCard small{display:block;color:#b7c2b4;font-size:10px;margin-top:4px}
+.horseCard{padding:7px;text-align:left;border:1px solid #536b55;border-radius:9px;background:#101b15;color:#fff;min-height:125px;overflow:hidden}
+.horseThumb{height:78px;width:100%;border-radius:6px;overflow:hidden;background:linear-gradient(#9cb8c4,#314d37);margin-bottom:6px}
+.horseThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.horseCard strong{display:block;color:#ead18e;font-size:12px}
+.horseCard small{display:block;color:#b7c2b4;font-size:10px;margin-top:3px}
 .horseCard.active{border:2px solid #e5c36e;background:#34452f}
 .horseCard:disabled{opacity:.35}
 #horsePreview{height:190px;width:100%;border-radius:9px;overflow:hidden;background:linear-gradient(#9cb8c4,#314d37);margin-top:9px}
@@ -128,11 +130,11 @@ main{max-width:1200px;margin:auto;padding:10px}
    <div class="choiceField">
     <label>🏇 実際の3D馬モデルを選ぶ</label>
     <div class="horseCards" id="horseCards">
-     <button class="horseCard" data-horse="0"><strong>Arabian Horse</strong><small>アラビアンホース</small></button>
-     <button class="horseCard active" data-horse="1"><strong>Race Horse</strong><small>サラブレッド競走馬</small></button>
-     <button class="horseCard" data-horse="2"><strong>Shetland Pony</strong><small>シェットランドポニー</small></button>
-     <button class="horseCard" data-horse="3"><strong>War Horse</strong><small>ウォーホース</small></button>
-     <button class="horseCard" data-horse="4"><strong>Western Horse</strong><small>ウエスタンホース</small></button>
+     <button class="horseCard" data-horse="0"><div class="horseThumb" id="horseThumb0"></div><strong>Arabian Horse</strong><small>アラビアンホース</small></button>
+     <button class="horseCard active" data-horse="1"><div class="horseThumb" id="horseThumb1"></div><strong>Race Horse</strong><small>サラブレッド競走馬</small></button>
+     <button class="horseCard" data-horse="2"><div class="horseThumb" id="horseThumb2"></div><strong>Shetland Pony</strong><small>シェットランドポニー</small></button>
+     <button class="horseCard" data-horse="3"><div class="horseThumb" id="horseThumb3"></div><strong>War Horse</strong><small>ウォーホース</small></button>
+     <button class="horseCard" data-horse="4"><div class="horseThumb" id="horseThumb4"></div><strong>Western Horse</strong><small>ウエスタンホース</small></button>
     </div>
    </div>
    <div class="choiceField">
@@ -467,6 +469,30 @@ function initHorsePreview(){
  previewScene.add(new THREE.HemisphereLight(0xffffff,0x46563c,2));
  const key=new THREE.DirectionalLight(0xffe6bd,2.5);key.position.set(3,7,5);previewScene.add(key);
 }
+function renderHorseCards(){
+ if(!previewRenderer)return;
+ const host=$("horsePreview");
+ previewRenderer.setSize(240,100,false);
+ for(let i=0;i<horseCatalog.length;i++){
+  if(!horseAssets[i])continue;
+  const model=SkeletonUtils.clone(horseAssets[i].scene);
+  const box=new THREE.Box3().setFromObject(model),size=new THREE.Vector3(),center=new THREE.Vector3();
+  box.getSize(size);box.getCenter(center);
+  const scale=1.55/Math.max(size.y,.01);
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  previewScene.add(model);
+  const d=Math.max(size.x,size.y,size.z)*scale;
+  previewCamera.aspect=2.4;previewCamera.position.set(d*1.35,d*.65,d*1.8);
+  previewCamera.lookAt(0,d*.4,0);previewCamera.updateProjectionMatrix();
+  previewRenderer.render(previewScene,previewCamera);
+  const thumb=$("horseThumb"+i);
+  if(thumb)thumb.innerHTML='<img alt="'+horseCatalog[i].name+'" src="'+previewRenderer.domElement.toDataURL("image/jpeg",.78)+'">';
+  previewScene.remove(model);
+ }
+ previewRenderer.setSize(host.clientWidth,190);
+ previewCamera.aspect=host.clientWidth/190;previewCamera.updateProjectionMatrix();
+}
 function setHorsePreview(){
  if(!previewRenderer||!horseAssets[selectedHorse])return;
  if(previewModel)previewScene.remove(previewModel);
@@ -514,7 +540,7 @@ async function loadHorse(){
  modelReady=true;$("loading").textContent=count+"種類の3D馬モデル読み込み完了";
  $("startBtn").disabled=false;$("message").textContent="馬と騎手を選んでSTART！";
  document.querySelectorAll("[data-horse]").forEach(btn=>{const i=Number(btn.dataset.horse);btn.disabled=!horseAssets[i];if(!horseAssets[i])btn.querySelector("small").textContent="読み込み失敗"});
- initHorsePreview();updateSelectionPreview();createRacers();log(count+"種類の実際の馬モデルを読み込みました。");
+ initHorsePreview();renderHorseCards();updateSelectionPreview();createRacers();log(count+"種類の実際の馬モデルを読み込みました。");
 }
 
 function checkObstacles(){
