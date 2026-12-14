@@ -28,7 +28,7 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 .controls button:nth-child(2){background:#745329;color:white}
 .controls button:active{background:#bd9147;transform:scale(.97)}
 .note{font-size:10px;color:#b8c3b5;line-height:1.8}
-#log{min-height:48px;font-size:12px;color:#f0d58e;line-height:1.8}
+#log{height:65px;overflow:auto;font-size:11px;color:#d5d9d1}
 .meter{height:9px;background:#303b32;border-radius:10px;overflow:hidden;margin-top:6px}
 #staminaBar{height:100%;width:100%;background:linear-gradient(90deg,#d6b64e,#65c77b);transition:width .1s}
 @media(max-width:500px){
@@ -56,7 +56,7 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 <div id="start">
 <div>
 <h2 id="result">🏁 競輪ステージ</h2>
-<p class="note">ライバル6人との2000mバンクレース。<br>追走・位置取り・最終周のスパートを使いこなせ！</p>
+<p class="note">本格バンクを4周。位置取りと加速でライバル6人を抜き去れ！</p>
 <button id="startBtn">レース開始</button>
 <p class="note" id="record"></p>
 </div>
@@ -70,13 +70,13 @@ button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg
 <button id="accelerate">▲ 加速</button>
 <button id="right">右へ ▶</button>
 </div>
-<p class="note">左右で走行ラインを変更。加速中はスタミナを消費する。前の選手の後ろにつくと追走状態になり、スタミナが回復しやすくなる。</p>
+<p class="note">左右で走行ラインを変更。加速を押し続けると速度が上がるが、スタミナを消費する。離すと回復する。</p>
 <div class="note">STAMINA / スタミナ</div>
 <div class="meter"><div id="staminaBar"></div></div>
 </section>
 
 <section class="panel">
-<h3>レース状況・実況</h3>
+<h3>レース状況</h3>
 <div id="log">競輪場へようこそ。ライバル6人とのレースです。</div>
 </section>
 
@@ -91,17 +91,13 @@ const ctx=canvas.getContext("2d");
 const $=id=>document.getElementById(id);
 
 let W=0,H=0;
-let running=false,last=0;
+let running=false,finished=false,last=0;
 let distance=0,speed=0,stamina=100,lane=0;
 let wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
 let rivals=[];
 let keys={left:false,right:false,go:false};
 let raceTime=0;
 let particles=[];
-let commentaryTimer=0;
-let lastLap=0;
-let drafting=false;
-let attackFlash=0;
 const total=2000;
 const colors=["#e94c42","#f2d34f","#42a6df","#eeeeee","#a56be0","#45bd76"];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -120,18 +116,20 @@ function makeRivals(){
 rivals=[];
 for(let i=0;i<6;i++){
 rivals.push({
-progress:Math.random()*22,
+progress:Math.random()*25,
 lane:(i%3-1)*.48,
-targetLane:(i%3-1)*.48,
-pace:14.2+Math.random()*1.8,
+pace:13.5+Math.random()*2.5,
 color:colors[i],
 number:i+2,
 phase:Math.random()*6.28,
-attack:0,
-changeTimer:1+Math.random()*4,
-style:i%3
+sprint:0
 });
 }
+}
+
+function rounded(x,y,w,h,r){
+ctx.beginPath();
+ctx.roundRect(x,y,w,h,r);
 }
 
 function stadium(){
@@ -231,6 +229,7 @@ ctx.fillText("ZENVARX BANK",0,5);
 ctx.fillStyle="#d9c48b";
 ctx.font="bold 9px sans-serif";
 ctx.fillText("2000M VELODROME",0,22);
+
 ctx.restore();
 
 const fx=cx+rx*.88;
@@ -253,28 +252,21 @@ ctx.fillRect(x+2,H*.12,15,8);
 }
 }
 
-function drawBike(x,y,color,isPlayer,phase,scale=1,angle=0){
+function drawBike(x,y,color,isPlayer,phase,scale=1,number=1){
 ctx.save();
 ctx.translate(x,y);
-ctx.rotate(angle);
 ctx.scale(scale,scale);
+
 const bob=Math.sin(phase)*1.5;
 ctx.translate(0,bob);
 
 ctx.strokeStyle="#101513";
-ctx.lineWidth:3;
+ctx.lineWidth=3;
 ctx.beginPath();
 ctx.arc(-12,0,8,0,Math.PI*2);
 ctx.stroke();
 ctx.beginPath();
 ctx.arc(12,0,8,0,Math.PI*2);
-ctx.stroke();
-
-ctx.strokeStyle="#d0d0c5";
-ctx.lineWidth=1;
-ctx.beginPath();
-ctx.moveTo(-12,-8);ctx.lineTo(-12,8);
-ctx.moveTo(12,-8);ctx.lineTo(12,8);
 ctx.stroke();
 
 ctx.strokeStyle=color;
@@ -288,6 +280,15 @@ ctx.moveTo(-3,-10);
 ctx.lineTo(12,0);
 ctx.moveTo(5,0);
 ctx.lineTo(3,-10);
+ctx.stroke();
+
+ctx.strokeStyle="#d0d0c5";
+ctx.lineWidth=1;
+ctx.beginPath();
+ctx.moveTo(-12,-8);ctx.lineTo(-12,8);
+ctx.moveTo(12,-8);ctx.lineTo(12,8);
+ctx.moveTo(-20,0);ctx.lineTo(-4,0);
+ctx.moveTo(4,0);ctx.lineTo(20,0);
 ctx.stroke();
 
 ctx.strokeStyle="#171717";
@@ -329,6 +330,22 @@ ctx.arc(5,-31,5,Math.PI,Math.PI*2);
 ctx.fill();
 ctx.fillRect(1,-30,8,3);
 
+ctx.strokeStyle="#171717";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.moveTo(-2,-17);
+ctx.lineTo(-9,-7);
+ctx.moveTo(3,-17);
+ctx.lineTo(10,-7);
+ctx.stroke();
+
+ctx.fillStyle="#f4f1e7";
+ctx.fillRect(-1,-17,9,8);
+ctx.fillStyle="#111";
+ctx.font="bold 6px sans-serif";
+ctx.textAlign="center";
+ctx.fillText(String(number),3,-11);
+
 if(isPlayer){
 ctx.strokeStyle="#ffe28d";
 ctx.lineWidth=2;
@@ -355,7 +372,8 @@ progress:distance,
 lane,
 color:"#f3d34e",
 isPlayer:true,
-phase:raceTime*12
+phase:raceTime*12,
+number:1
 });
 
 riders.sort((a,b)=>a.progress-b.progress);
@@ -365,9 +383,8 @@ const angle=(r.progress/total)*Math.PI*2-Math.PI/2;
 const factor=.80+r.lane*.045;
 const x=cx+Math.cos(angle)*rx*factor;
 const y=cy+Math.sin(angle)*ry*factor;
-const tangent=angle+Math.PI/2;
 const scale=clamp(.75+((y/H)-.3)*.35,.72,1.05);
-drawBike(x,y,r.color,r.isPlayer,r.phase||raceTime*7,scale,tangent);
+drawBike(x,y,r.color,r.isPlayer,r.phase||raceTime*7,scale,r.number||1);
 });
 
 if(running&&keys.go){
@@ -393,82 +410,35 @@ if(running){
 ctx.fillStyle="#ffe28d";
 ctx.font="bold 11px sans-serif";
 ctx.textAlign="center";
-ctx.fillText(drafting?"追走中 - スタミナ温存！":"RACE IN PROGRESS",W/2,H-12);
+ctx.fillText("RACE IN PROGRESS",W/2,H-12);
 }
-}
-
-function getRank(){
-return 1+rivals.filter(r=>r.progress>distance).length;
 }
 
 function updateHUD(){
 $("distance").textContent=Math.floor(distance)+"m";
 $("speed").textContent=Math.round(speed*3.6)+" km/h";
 $("lap").textContent=Math.min(4,Math.floor(distance/500)+1)+" / 4";
-$("rank").textContent=getRank()+"位";
+const rank=1+rivals.filter(r=>r.progress>distance).length;
+$("rank").textContent=rank+"位";
 $("staminaBar").style.width=stamina+"%";
 $("staminaBar").style.background=stamina<25?
 "linear-gradient(90deg,#d84b3e,#e99b3c)":
 "linear-gradient(90deg,#d6b64e,#65c77b)";
 }
 
-function say(message){
-$("log").textContent=message;
-$("message").textContent=message;
-}
-
-function updateRivals(dt){
-rivals.forEach(r=>{
-r.changeTimer-=dt;
-
-if(r.changeTimer<=0){
-r.changeTimer=2+Math.random()*4;
-r.targetLane=clamp(r.lane+(Math.random()-.5)*1.5,-1.4,1.4);
-}
-
-r.lane+= (r.targetLane-r.lane)*Math.min(1,dt*.8);
-
-let pace=r.pace;
-
-// ライバルごとに走り方を変える
-if(r.style===0&&distance>500&&distance<1300)pace+=.8;
-if(r.style===1&&distance>1200)pace+=1.8;
-if(r.style===2&&distance>1500)pace+=2.5;
-
-// 最終周は全員が勝負を仕掛ける
-if(distance>1500){
-pace+=1.2;
-r.attack=1;
-}
-
-// 前の選手に追いついた時の仕掛け
-const ahead=rivals
-.filter(other=>other!==r&&other.progress>r.progress&&other.progress-r.progress<35)
-.sort((a,b)=>a.progress-b.progress)[0];
-
-if(ahead&&Math.random()<.004){
-r.targetLane=clamp(r.lane+(Math.random()>.5?.9:-.9),-1.4,1.4);
-pace+=1.3;
-}
-
-r.progress+=pace*dt;
-});
-}
-
 function finish(){
 running=false;
-const rank=getRank();
-
+finished=true;
+const rank=1+rivals.filter(r=>r.progress>distance).length;
 if(rank===1){
 wins++;
 localStorage.setItem("hell4crown_total_wins",String(wins));
 $("result").textContent="🏆 競輪ステージ優勝！";
-$("log").textContent="素晴らしい走り！競輪ステージを制覇した！";
+$("log").textContent="見事な走り！競輪ステージを制覇した！";
 }else{
 $("result").textContent=rank+"位でゴール";
 $("log").textContent="惜しい！もう一度挑戦して1位を目指そう。";
 }
-
 $("record").textContent="累計勝利："+wins+"勝";
 $("startBtn").textContent="もう一度レース";
 $("start").style.display="flex";
@@ -480,74 +450,53 @@ requestAnimationFrame(frame);
 const dt=Math.min((t-last)/1000,.04)||0;
 last=t;
 
-if(!running)return;
-
+if(running){
 raceTime+=dt;
-commentaryTimer+=dt;
-
-const nearest=rivals
-.filter(r=>r.progress>distance&&r.progress-distance<45)
-.sort((a,b)=>a.progress-b.progress)[0];
-
-drafting=!!nearest&&Math.abs(nearest.lane-lane)<.65;
 
 if(keys.go){
-const drain=drafting?2.2:3.8;
-speed=Math.min(27,speed+(drafting?8:7)*dt);
-stamina=Math.max(0,stamina-drain*dt);
+speed=Math.min(25,speed+9*dt);
+stamina=Math.max(0,stamina-6*dt);
 }else{
-speed=Math.max(13,speed-1.3*dt);
-stamina=Math.min(100,stamina+(drafting?7:5)*dt);
+speed=Math.max(8,speed-1.5*dt);
+stamina=Math.min(100,stamina+4*dt);
 }
 
-if(stamina<=0)speed=Math.min(speed,13.5);
-
-if(keys.left)lane=Math.max(-1.5,lane-1.8*dt);
-if(keys.right)lane=Math.min(1.5,lane+1.8*dt);
+if(stamina<=0)speed=Math.min(speed,11);
+if(keys.left)lane=Math.max(-1.5,lane-1.7*dt);
+if(keys.right)lane=Math.min(1.5,lane+1.7*dt);
 
 distance+=speed*dt;
-updateRivals(dt);
-
-const currentLap=Math.min(4,Math.floor(distance/500)+1);
-if(currentLap!==lastLap&&distance<total){
-lastLap=currentLap;
-say(currentLap+"周目！残り"+Math.max(0,4-currentLap)+"周！");
-}
-
-if(commentaryTimer>5){
-commentaryTimer=0;
-const rank=getRank();
-if(distance>1500){
-say("最終周！最後の勝負、ここからが本番！");
-}else if(drafting){
-say("前の選手の後ろについた！追走で力を温存！");
-}else if(rank===1){
-say("先頭を走行中！このまま逃げ切れるか！");
+rivals.forEach(r=>{
+const gap=distance-r.progress;
+if(gap>80&&Math.random()<.015)r.sprint=2;
+if(r.sprint>0){
+r.progress+=(r.pace+2)*dt;
+r.sprint-=dt;
 }else{
-say(rank+"位！前の選手を追いかけろ！");
+r.progress+=r.pace*dt;
 }
-}
+});
 
 updateHUD();
 if(distance>=total)finish();
 draw();
 }
+}
 
 function start(){
 distance=0;
-speed=13;
+speed=10;
 stamina=100;
 lane=0;
 raceTime=0;
 particles=[];
-commentaryTimer=0;
-lastLap=0;
-drafting=false;
 makeRivals();
+finished=false;
 running=true;
 keys={left:false,right:false,go:false};
 $("start").style.display="none";
-say("スタート！まずは位置取りを確保しよう！");
+$("message").textContent="加速してライバルを抜け！";
+$("log").textContent="スタート！位置取りを確保しよう！";
 updateHUD();
 draw();
 }
@@ -559,9 +508,7 @@ e.preventDefault();
 keys[key]=true;
 el.setPointerCapture(e.pointerId);
 });
-["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
-el.addEventListener(ev,()=>keys[key]=false);
-});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false));
 }
 
 hold("left","left");
