@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101812">
+<title>地獄の4冠王 STAGE 02 競輪</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101812;color:white;font-family:Arial,"Noto Sans JP",sans-serif}
+header{padding:14px;text-align:center;background:#17231c;border-bottom:1px solid #b99a58;color:#e4c77e;font-weight:bold;letter-spacing:3px}
+main{max-width:1000px;margin:auto;padding:10px}
+h1{text-align:center;color:#f2d58c;font-size:25px}
+.sub{text-align:center;color:#b9c5b8;font-size:11px}
+#arena{position:relative;width:100%;height:min(62vh,570px);min-height:360px;background:#18251d;border:1px solid #b99a58;border-radius:12px;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.stat{background:#07110ddd;border:1px solid #b99a58;border-radius:7px;padding:7px 10px;font-size:11px}
+.stat b{display:block;color:#f2d58c;font-size:17px}
+#message{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#07110ddd;padding:9px 15px;border-radius:20px;border:1px solid #b99a58;font-size:12px;white-space:nowrap}
+#start{position:absolute;inset:0;background:#07110dcc;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
+.panel{background:#17231c;border:1px solid #405640;border-radius:10px;padding:15px;margin-top:10px}
+button{border:0;border-radius:8px;padding:14px;background:linear-gradient(110deg,#e6c879,#a77c32);font-weight:bold;color:#17130a;font-size:15px}
+#startBtn{width:100%;margin-top:15px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.controls button{min-height:65px;background:#294333;color:white;border:1px solid #80916e;touch-action:none}
+.controls button:nth-child(2){background:#745329;color:white}
+.controls button:active{background:#bd9147}
+.note{font-size:10px;color:#b8c3b5;line-height:1.8}
+#log{height:65px;overflow:auto;font-size:11px;color:#d5d9d1}
+@media(max-width:500px){#arena{height:55vh;min-height:340px}.stat{padding:6px;font-size:9px}.stat b{font-size:14px}}
+</style>
+</head>
+<body>
+<header>ZENVARX / FOUR CROWN KING</header>
+<main>
+<h1>STAGE 02　競輪</h1>
+<p class="sub">BANK RACE / 2000 METERS / 4 LAPS</p>
+<div id="arena">
+<canvas id="game"></canvas>
+<div id="hud">
+<div class="stat">距離<b id="distance">0m</b></div>
+<div class="stat">順位<b id="rank">---</b></div>
+<div class="stat">速度<b id="speed">0 km/h</b></div>
+<div class="stat">周回<b id="lap">0 / 4</b></div>
+</div>
+<div id="message">発走準備中</div>
+<div id="start">
+<div>
+<h2 id="result">競輪ステージ</h2>
+<p class="note">バンクを4周。位置取りと加速でライバルを抜け！</p>
+<button id="startBtn">レース開始</button>
+<p class="note" id="record"></p>
+</div>
+</div>
+</div>
+<section class="panel">
+<h3>PLAYER CONTROL</h3>
+<div class="controls">
+<button id="left">◀ 左へ</button>
+<button id="accelerate">▲ 加速</button>
+<button id="right">右へ ▶</button>
+</div>
+<p class="note">左右でバンク内の位置を移動。加速ボタンを押し続けてスピードを上げよう。スタミナは加速中に減少し、離すと回復。</p>
+</section>
+<section class="panel">
+<h3>レース状況</h3>
+<div id="log">競輪場へようこそ。ライバル6人とのレースです。</div>
+</section>
+<section class="panel">
+<button onclick="location.href='./game.html'" style="width:100%">ステージ選択へ戻る</button>
+</section>
+</main>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
+let W=0,H=0,running=false,finished=false,last=0;
+let distance=0,speed=0,stamina=100,lane=0;
+let wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
+let player={progress:0,lane:0};
+let rivals=[];
+let keys={left:false,right:false,go:false};
+const total=2000;
+function resize(){
+const rect=canvas.getBoundingClientRect();
+W=canvas.width=Math.max(1,rect.width*devicePixelRatio);
+H=canvas.height=Math.max(1,rect.height*devicePixelRatio);
+ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+W=rect.width;H=rect.height;
+draw();
+}
+function makeRivals(){
+rivals=[];
+for(let i=0;i<6;i++)rivals.push({
+progress:Math.random()*45,
+lane:(i%3-1)*.65,
+pace:12.5+Math.random()*3.8,
+color:["#e94c42","#f2d34f","#42a6df","#eeeeee","#a56be0","#45bd76"][i]
+});
+}
+function track(){
+const cx=W/2,cy=H*.53,rx=Math.min(W*.39,230),ry=Math.min(H*.34,155);
+ctx.fillStyle="#27683d";ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#858b8a";
+ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#b6b9b2";
+ctx.beginPath();ctx.ellipse(cx,cy,rx*.77,ry*.67,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#27683d";
+ctx.beginPath();ctx.ellipse(cx,cy,rx*.69,ry*.59,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle="#fff";ctx.lineWidth=2;
+for(let k=0;k<3;k++){
+ctx.beginPath();ctx.ellipse(cx,cy,rx*(.84+k*.07),ry*(.73+k*.07),0,0,Math.PI*2);ctx.stroke();
+}
+ctx.strokeStyle="#d7c58b";ctx.lineWidth=3;
+ctx.beginPath();ctx.ellipse(cx,cy,rx*.77,ry*.67,0,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle="#fff";
+ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+ctx.fillText("ZENVARX BANK",cx,cy+5);
+ctx.fillStyle="#d7c58b";ctx.fillRect(cx+rx*.74,cy-5,5,ry*.18);
+}
+function bike(x,y,color,isPlayer){
+ctx.save();ctx.translate(x,y);
+ctx.strokeStyle="#171b1a";ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(-10,0,7,0,Math.PI*2);ctx.stroke();
+ctx.beginPath();ctx.arc(11,0,7,0,Math.PI*2);ctx.stroke();
+ctx.strokeStyle=color;ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-2,-9);ctx.lineTo(5,0);ctx.lineTo(-10,0);ctx.moveTo(-2,-9);ctx.lineTo(11,0);ctx.stroke();
+ctx.strokeStyle="#222";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(-2,-9);ctx.lineTo(2,-16);ctx.lineTo(10,-14);ctx.stroke();
+ctx.fillStyle=color;ctx.beginPath();ctx.arc(2,-19,4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#171717";ctx.fillRect(-1,-15,7,8);
+if(isPlayer){ctx.strokeStyle="#ffe28d";ctx.lineWidth=2;ctx.strokeRect(-18,-28,36,36);}
+ctx.restore();
+}
+function draw(){
+if(!W||!H)return;
+track();
+const cx=W/2,cy=H*.53,rx=Math.min(W*.39,230),ry=Math.min(H*.34,155);
+const riders=[...rivals,{progress:distance,lane:lane,color:"#f3d34e",isPlayer:true}];
+riders.sort((a,b)=>a.progress-b.progress);
+riders.forEach(r=>{
+const angle=(r.progress/total)*Math.PI*2-Math.PI/2;
+const radX=rx*(.84+r.lane*.055),radY=ry*(.73+r.lane*.055);
+const x=cx+Math.cos(angle)*radX;
+const y=cy+Math.sin(angle)*radY;
+bike(x,y,r.color,r.isPlayer);
+});
+ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="left";
+ctx.fillText("FINISH",cx+rx*.72,cy-ry*.75);
+}
+function updateHUD(){
+$("distance").textContent=Math.floor(distance)+"m";
+$("speed").textContent=Math.round(speed*3.6)+" km/h";
+$("lap").textContent=Math.min(4,Math.floor(distance/500)+1)+" / 4";
+const rank=1+rivals.filter(r=>r.progress>distance).length;
+$("rank").textContent=rank+"位";
+}
+function finish(){
+running=false;finished=true;
+const rank=1+rivals.filter(r=>r.progress>distance).length;
+if(rank===1){
+wins++;
+localStorage.setItem("hell4crown_total_wins",String(wins));
+$("result").textContent="🏆 競輪ステージ優勝！";
+}else $("result").textContent=rank+"位でゴール";
+$("record").textContent="累計勝利："+wins+"勝";
+$("startBtn").textContent="もう一度レース";
+$("start").style.display="flex";
+$("message").textContent="レース終了";
+}
+function frame(t){
+requestAnimationFrame(frame);
+const dt=Math.min((t-last)/1000,.04)||0;last=t;
+if(running){
+if(keys.go){speed=Math.min(22,speed+8*dt);stamina=Math.max(0,stamina-5*dt);}
+else{speed=Math.max(8,speed-2*dt);stamina=Math.min(100,stamina+3*dt);}
+if(stamina<=0)speed=Math.min(speed,10);
+if(keys.left)lane=Math.max(-1.5,lane-1.5*dt);
+if(keys.right)lane=Math.min(1.5,lane+1.5*dt);
+distance+=speed*dt;
+player.progress=distance;
+rivals.forEach(r=>{r.progress+=r.pace*dt;});
+updateHUD();
+if(distance>=total)finish();
+draw();
+}
+}
+function start(){
+distance=0;speed=10;stamina=100;lane=0;
+makeRivals();finished=false;running=true;
+$("start").style.display="none";
+$("message").textContent="加速してライバルを抜け！";
+$("log").textContent="スタート！位置取りを確保しよう！";
+}
+function hold(id,key){
+const el=$(id);
+el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId);});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false));
+}
+hold("left","left");hold("right","right");hold("accelerate","go");
+$("startBtn").addEventListener("click",start);
+window.addEventListener("resize",resize);
+resize();makeRivals();$("record").textContent="累計勝利："+wins+"勝";
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
