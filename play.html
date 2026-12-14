@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -313,102 +312,209 @@ function ellipse(x,y,rx,ry,fill,stroke,line=1){
 function drawStadium(){
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#253b31");g.addColorStop(.5,"#173c28");g.addColorStop(1,"#0e261c");
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // 外周のスタンド
  ellipse(CX,CY,420,285,"#3b4145","#8c8c7e",5);
  ellipse(CX,CY,390,258,"#747a70","#d0c9a9",3);
- // 観客席の段々
  for(let k=0;k<5;k++){
   ctx.beginPath();ctx.ellipse(CX,CY,414-k*8,279-k*7,0,0,Math.PI*2);
   ctx.strokeStyle=k%2?"#9d9b83":"#555f5a";ctx.lineWidth=5;ctx.stroke();
  }
- // 観客の小さな点
  for(let i=0;i<260;i++){
   let a=i*2.399,rx=397+(i%5)*3,ry=263+(i%4)*3;
   ctx.fillStyle=["#d7d0bd","#b7c6ca","#d2b36e","#8f9caa"][i%4];
   ctx.beginPath();ctx.arc(CX+Math.cos(a)*rx,CY+Math.sin(a)*ry,2.2,0,Math.PI*2);ctx.fill();
  }
- // 芝コース
  ellipse(CX,CY,355,224,"#8c7747","#d6c18c",4);
  let turf=ctx.createLinearGradient(0,100,0,560);turf.addColorStop(0,"#42864c");turf.addColorStop(1,"#205c35");
  ellipse(CX,CY,330,199,turf,"#e8d7a5",3);
- // 芝の縞
  ctx.save();ctx.beginPath();ctx.ellipse(CX,CY,330,199,0,0,Math.PI*2);ctx.clip();
  for(let i=-500;i<1200;i+=26){ctx.strokeStyle=i%52?"rgba(255,255,255,.035)":"rgba(0,0,0,.07)";ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(i,90);ctx.lineTo(i+250,570);ctx.stroke()}
  ctx.restore();
- // 内側の芝
  ellipse(CX,CY,224,105,"#246039","#d9c58d",3);
  ellipse(CX,CY,207,88,"#2e7041",null);
- // 内外ラチ
  ellipse(CX,CY,330,199,null,"#f4ead0",5);
  ellipse(CX,CY,224,105,null,"#f4ead0",4);
- // ラチの支柱
  for(let a=0;a<Math.PI*2;a+=.12){
   let x=CX+Math.cos(a)*330,y=CY+Math.sin(a)*199;
   ctx.fillStyle="#eee5cf";ctx.fillRect(x-2,y-2,4,5);
  }
- // スタンドの屋根・大型ビジョン
  ctx.fillStyle="#171e24";ctx.fillRect(350,38,300,48);
  ctx.fillStyle="#c8a95e";ctx.font="bold 19px sans-serif";ctx.textAlign="center";ctx.fillText("ZENVARX RACE COURSE",500,69);
  ctx.fillStyle="#252d32";ctx.fillRect(405,90,190,38);
  ctx.fillStyle="#f2d17d";ctx.font="bold 15px sans-serif";ctx.fillText("HEAVEN OR HELL",500,115);
- // ゴール板：コース外周の上部
  ctx.fillStyle="#eee8d8";ctx.fillRect(475,91,50,62);
  ctx.fillStyle="#17191b";ctx.fillRect(475,91,25,15);ctx.fillRect(500,106,25,15);ctx.fillRect(475,121,25,15);ctx.fillRect(500,136,25,15);
  ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";ctx.fillText("FINISH",500,82);
- // スタートゲート風ライン
  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.setLineDash([8,7]);
  ctx.beginPath();ctx.moveTo(500,126);ctx.lineTo(500,155);ctx.stroke();ctx.setLineDash([]);
  ctx.textAlign="left";
 }
 function horseShape(h,x,y,angle,scale,phase,isPlayer){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
- // 影
- ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,13,36,10,0,0,Math.PI*2);ctx.fill();
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(angle);
+ ctx.scale(scale,scale);
+ const bob=Math.abs(Math.sin(phase*2))*2.2;
+ const stride=Math.sin(phase);
+
+ // 地面の影
+ ctx.fillStyle="rgba(0,0,0,.38)";
+ ctx.beginPath();
+ ctx.ellipse(0,34,39,8,0,0,Math.PI*2);
+ ctx.fill();
+
  // 尾
- ctx.strokeStyle=h.mane;ctx.lineWidth=6;ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(-29,-2);ctx.quadraticCurveTo(-43,-9+Math.sin(phase)*5,-46,-19+Math.sin(phase*1.3)*4);ctx.stroke();
- // 後脚・前脚（脚を交互に振る）
+ ctx.strokeStyle=h.mane;
+ ctx.lineWidth=6;
+ ctx.lineCap="round";
+ ctx.beginPath();
+ ctx.moveTo(-28,-3+bob);
+ ctx.quadraticCurveTo(-42,-12+stride*6,-49,-20+stride*5);
+ ctx.stroke();
+
+ // 脚：4本を交互に動かす
  for(let i=0;i<4;i++){
-  let front=i>=2,side=i%2;
-  let hipX=front?19:-19,hipY=side?5:0;
-  let swing=Math.sin(phase+(i%2)*Math.PI+(front?Math.PI:0))*12;
-  let kneeX=hipX+(front?5:-3)+swing*.45;
-  let footX=hipX+(front?8:-7)+swing;
-  ctx.strokeStyle=h.color;ctx.lineWidth=6;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,13+hipY);ctx.lineTo(footX,25+hipY);ctx.stroke();
-  ctx.strokeStyle="#27221d";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(footX-2,25+hipY);ctx.lineTo(footX+3,26+hipY);ctx.stroke();
+  const front=i>=2;
+  const side=i%2;
+  const hipX=front?19:-19;
+  const hipY=side?5:1;
+  const swing=Math.sin(phase+(i%2)*Math.PI+(front?Math.PI:0))*15;
+  const kneeX=hipX+(front?7:-5)+swing*.45;
+  const kneeY=17+hipY+bob*.4;
+  const footX=hipX+(front?10:-9)+swing;
+  const footY=34+hipY+bob;
+  ctx.strokeStyle=h.color;
+  ctx.lineWidth=7;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(hipX,hipY+bob);
+  ctx.lineTo(kneeX,kneeY);
+  ctx.lineTo(footX,footY);
+  ctx.stroke();
+  ctx.strokeStyle="#29231e";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(footX-3,footY+1);
+  ctx.lineTo(footX+4,footY+1);
+  ctx.stroke();
  }
+
  // 胴体
- ctx.fillStyle=h.color;ctx.beginPath();ctx.ellipse(0,0,32,15,-.06,0,Math.PI*2);ctx.fill();
- // 胴体の筋肉・光
- ctx.fillStyle="rgba(255,255,255,.13)";ctx.beginPath();ctx.ellipse(4,-6,18,5,-.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=h.color;
+ ctx.beginPath();
+ ctx.ellipse(0,-3+bob,35,17,-.05,0,Math.PI*2);
+ ctx.fill();
+
+ // 筋肉の陰影
+ ctx.fillStyle="rgba(255,255,255,.18)";
+ ctx.beginPath();
+ ctx.ellipse(3,-10+bob,21,6,-.1,0,Math.PI*2);
+ ctx.fill();
+
  // 首
- ctx.beginPath();ctx.moveTo(18,-7);ctx.quadraticCurveTo(27,-19,30,-30);ctx.lineTo(40,-28);ctx.quadraticCurveTo(35,-9,26,3);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(17,-11+bob);
+ ctx.quadraticCurveTo(27,-25+bob,31,-37+bob);
+ ctx.lineTo(43,-34+bob);
+ ctx.quadraticCurveTo(39,-13+bob,27,4+bob);
+ ctx.fill();
+
  // 頭
- ctx.beginPath();ctx.ellipse(39,-30,12,8,-.2,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(43,-37+bob,13,9,-.2,0,Math.PI*2);
+ ctx.fill();
+
  // 耳
- ctx.beginPath();ctx.moveTo(32,-35);ctx.lineTo(30,-46);ctx.lineTo(37,-37);ctx.fill();
- ctx.beginPath();ctx.moveTo(39,-36);ctx.lineTo(43,-46);ctx.lineTo(45,-34);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(35,-42+bob);
+ ctx.lineTo(32,-55+bob);
+ ctx.lineTo(40,-45+bob);
+ ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(43,-43+bob);
+ ctx.lineTo(49,-54+bob);
+ ctx.lineTo(50,-40+bob);
+ ctx.fill();
+
  // たてがみ
- ctx.strokeStyle=h.mane;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(27,-34);ctx.quadraticCurveTo(17,-29,19,-16);ctx.stroke();
- // 鼻先・目
- ctx.fillStyle="#171717";ctx.beginPath();ctx.arc(47,-29,2.1,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#a76d5a";ctx.beginPath();ctx.ellipse(49,-25,4,2,0,0,Math.PI*2);ctx.fill();
- // 鞍・腹帯
- ctx.fillStyle=isPlayer?"#b28a3d":"#353c48";ctx.beginPath();ctx.ellipse(0,-10,14,8,0,Math.PI,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#211c18";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,7);ctx.lineTo(9,7);ctx.stroke();
- // 騎手
+ ctx.strokeStyle=h.mane;
+ ctx.lineWidth=6;
+ ctx.beginPath();
+ ctx.moveTo(31,-43+bob);
+ ctx.quadraticCurveTo(18,-34+bob,22,-17+bob);
+ ctx.stroke();
+
+ // 目・鼻
+ ctx.fillStyle="#171717";
+ ctx.beginPath();
+ ctx.arc(51,-37+bob,2.5,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle="#a76d5a";
+ ctx.beginPath();
+ ctx.ellipse(54,-32+bob,4,2.5,0,0,Math.PI*2);
+ ctx.fill();
+
+ // 鞍
+ ctx.fillStyle=isPlayer?"#c6a04e":"#3c4655";
+ ctx.beginPath();
+ ctx.ellipse(0,-13+bob,17,9,0,Math.PI,Math.PI*2);
+ ctx.fill();
+
+ // 腹帯
+ ctx.strokeStyle="#211c18";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-11,8+bob);
+ ctx.lineTo(11,8+bob);
+ ctx.stroke();
+
+ // 騎手の胴体
  ctx.fillStyle=isPlayer?"#f0d078":"#d7dce2";
- ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(8,-32);ctx.lineTo(20,-18);ctx.lineTo(12,-8);ctx.fill();
- ctx.strokeStyle="#24252a";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(3,-15);ctx.lineTo(12,-2);ctx.stroke();
- // 騎手の腕と手綱
- ctx.strokeStyle="#e5c59b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(8,-27);ctx.lineTo(23,-29);ctx.lineTo(34,-30);ctx.stroke();
- ctx.strokeStyle="#29221a";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(23,-29);ctx.lineTo(40,-30);ctx.stroke();
- // 騎手の頭・ヘルメット
- ctx.fillStyle="#e5b18a";ctx.beginPath();ctx.arc(8,-39,6,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=isPlayer?"#d6ae52":"#343e59";ctx.beginPath();ctx.arc(8,-41,7,Math.PI,Math.PI*2);ctx.fill();
- ctx.fillRect(8,-42,8,3);
- if(isPlayer){ctx.strokeStyle="#f4dc91";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-1,39,0,Math.PI*2);ctx.stroke()}
+ ctx.beginPath();
+ ctx.moveTo(-5,-19+bob);
+ ctx.lineTo(8,-38+bob);
+ ctx.lineTo(22,-21+bob);
+ ctx.lineTo(13,-10+bob);
+ ctx.fill();
+
+ // 騎手の腕
+ ctx.strokeStyle="#e5c59b";
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.moveTo(9,-32+bob);
+ ctx.lineTo(25,-36+bob);
+ ctx.lineTo(39,-37+bob);
+ ctx.stroke();
+
+ // 手綱
+ ctx.strokeStyle="#29221a";
+ ctx.lineWidth=1.8;
+ ctx.beginPath();
+ ctx.moveTo(25,-36+bob);
+ ctx.lineTo(49,-37+bob);
+ ctx.stroke();
+
+ // 騎手の頭
+ ctx.fillStyle="#e5b18a";
+ ctx.beginPath();
+ ctx.arc(9,-45+bob,7,0,Math.PI*2);
+ ctx.fill();
+
+ // ヘルメット
+ ctx.fillStyle=isPlayer?"#d6ae52":"#343e59";
+ ctx.beginPath();
+ ctx.arc(9,-47+bob,8,Math.PI,Math.PI*2);
+ ctx.fill();
+ ctx.fillRect(9,-48+bob,10,3);
+
+ // プレイヤー専用リング
+ if(isPlayer){
+  ctx.strokeStyle="#f4dc91";
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.ellipse(0,-2+bob,44,25,0,0,Math.PI*2);
+  ctx.stroke();
+ }
  ctx.restore();
 }
 function drawOverview(){
@@ -418,16 +524,14 @@ function drawOverview(){
   let progress=e.progress||0;
   let angle=-Math.PI/2+(progress/1000)*Math.PI*2;
   let rx= i===0?280:280-i*22,ry=i===0?158:158-i*13;
-  // コース上の進行方向に沿って配置
   let x=CX+Math.cos(angle)*rx,y=CY+Math.sin(angle)*ry;
   let tangent=angle+Math.PI/2;
   let h={color:e.color||"#eee",mane:e.mane||"#333"};
-  horseShape(h,x,y,tangent,e.player?1.05:.88,clock*13+i*2,!!e.player);
+  horseShape(h,x,y,tangent,e.player?1.55:1.30,clock*13+i*2,!!e.player);
   if(e.player){
    ctx.fillStyle="#fff0b1";ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.fillText("YOU",x,y-42);
   }
  });
- // 風の演出
  if(running){ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=2;
   for(let i=0;i<7;i++){let x=(clock*160+i*143)%W;ctx.beginPath();ctx.moveTo(x,170+i*39);ctx.lineTo(x+35,170+i*39);ctx.stroke()}
  }
@@ -437,23 +541,19 @@ function drawOverview(){
 function drawJockeyView(){
  let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#7ca0b4");sky.addColorStop(.6,"#d4d2b6");sky.addColorStop(.61,"#36713e");sky.addColorStop(1,"#173b27");
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // 前方コースの遠近感
  ctx.fillStyle="#33713d";ctx.beginPath();ctx.moveTo(0,300);ctx.lineTo(1000,300);ctx.lineTo(1000,650);ctx.lineTo(0,650);ctx.fill();
  ctx.fillStyle="#c1b184";ctx.beginPath();ctx.moveTo(0,290);ctx.lineTo(1000,290);ctx.lineTo(1000,310);ctx.lineTo(0,310);ctx.fill();
- // ラチが遠くから近づく
  ctx.strokeStyle="#f4ead3";ctx.lineWidth=5;
  ctx.beginPath();ctx.moveTo(0,290);ctx.lineTo(0,650);ctx.moveTo(1000,290);ctx.lineTo(1000,650);ctx.stroke();
  for(let i=0;i<12;i++){
   let y=310+i*i*2.2;ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1000,y);ctx.stroke();
  }
- // 馬の耳とたてがみを前景に
  ctx.fillStyle="#4c3023";
  ctx.beginPath();ctx.moveTo(380,650);ctx.quadraticCurveTo(350,530,410,490);ctx.lineTo(450,590);ctx.fill();
  ctx.beginPath();ctx.moveTo(620,650);ctx.quadraticCurveTo(650,530,590,490);ctx.lineTo(550,590);ctx.fill();
  ctx.fillStyle="#211a17";ctx.beginPath();ctx.moveTo(440,650);ctx.quadraticCurveTo(500,560,560,650);ctx.fill();
  ctx.fillStyle="#fff";ctx.font="bold 25px sans-serif";ctx.textAlign="center";ctx.fillText("JOCKEY VIEW",500,55);
  ctx.font="14px sans-serif";ctx.fillText("ゴールを目指して駆け抜けろ！",500,85);
- // 疾走スピード線
  if(running)for(let i=0;i<14;i++){
   let x=(i*89+clock*250)%1000,y=330+(i%5)*55;
   ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-45,y+16);ctx.stroke();
@@ -463,8 +563,7 @@ function drawJockeyView(){
 function drawRear(){
  drawStadium();
  let p=entries[0]||{color:horses[selectedHorse].color,mane:horses[selectedHorse].mane};
- // プレイヤー馬を大きく手前に表示
- horseShape({color:p.color||horses[selectedHorse].color,mane:p.mane||horses[selectedHorse].mane},CX,CY+85,0,2.4,clock*13,true);
+ horseShape({color:p.color||horses[selectedHorse].color,mane:p.mane||horses[selectedHorse].mane},CX,CY+65,0,2.8,clock*13,true);
  ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.fillText("追走カメラ",CX,45);ctx.textAlign="left";
 }
 function draw(){
