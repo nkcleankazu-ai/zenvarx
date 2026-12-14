@@ -1,25 +1,111 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101812">
 <title>地獄の4冠王 | ZENVARX</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101812;color:#f3d68d;font-family:Arial,"Noto Sans JP",sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}
-main{padding:30px}
-h1{font-size:clamp(30px,8vw,54px);letter-spacing:4px}
-p{color:#c4cbbf}
-a{display:inline-block;margin-top:20px;padding:15px 35px;border-radius:9px;background:#d8b96e;color:#17130a;text-decoration:none;font-weight:bold}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#354d37,#101812 70%);color:#fff;font-family:Arial,"Noto Sans JP",sans-serif;padding:24px 14px 40px}
+.wrap{max-width:850px;margin:auto}
+.brand{text-align:center;color:#e4c77e;font-size:20px;font-weight:900;letter-spacing:6px}
+h1{text-align:center;color:#f2d58c;font-size:clamp(28px,7vw,44px);letter-spacing:3px;margin:22px 0 5px}
+.sub{text-align:center;color:#c2cbbb;font-size:12px;line-height:1.9}
+.record{max-width:420px;margin:24px auto;padding:15px;text-align:center;border:1px solid #b99a58;border-radius:12px;background:#101b16}
+.record small{display:block;color:#c2cbbb;font-size:11px}
+.record strong{display:block;color:#f2d58c;font-size:32px;margin:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:22px 0}
+.card{min-height:190px;padding:16px;border:1px solid #64775e;border-radius:13px;background:linear-gradient(145deg,#293e2e,#111b15);display:flex;flex-direction:column;justify-content:space-between}
+.card:first-child{border:2px solid #e4c77e}
+.num{font-size:10px;color:#d9bd78;letter-spacing:2px}
+.emoji{font-size:36px;margin:9px 0}
+h2{font-size:18px;color:#f0d58e;margin:0 0 7px}
+.desc{font-size:11px;color:#c1cbbf;line-height:1.7;margin:0}
+button{width:100%;margin-top:14px;padding:13px 8px;border:0;border-radius:8px;background:linear-gradient(110deg,#e6c879,#a77c32);color:#17130a;font-size:13px;font-weight:900}
+button:active{transform:scale(.98)}
+button:disabled{background:#39443b;color:#b7c0b6}
+.foot{text-align:center;color:#aeb9ad;font-size:10px;line-height:1.9;margin-top:20px}
+@media(max-width:420px){body{padding:18px 10px}.grid{gap:8px}.card{padding:12px;min-height:180px}h2{font-size:16px}}
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
+<div class="brand">ZENVARX</div>
 <h1>地獄の4冠王</h1>
-<p>FOUR CROWN KING</p>
-<p>4つの競技を制覇せよ。</p>
-<a href="./play.html">ゲームを開始する</a>
-</main>
+<div class="sub">FOUR CROWN KING<br>4つの競技を制覇せよ。</div>
+
+<div class="record">
+<small>YOUR RECORD / 累計勝利数</small>
+<strong id="wins">0勝</strong>
+<small>勝利を重ねて次の競技へ</small>
+</div>
+
+<div class="grid">
+<section class="card">
+<div>
+<div class="num">STAGE 01</div>
+<div class="emoji">🏇</div>
+<h2>障害物競馬</h2>
+<p class="desc">3000m・3周。障害物を越え、ライバルを抜き去れ。</p>
+</div>
+<button onclick="location.href='./play.html'">競馬に挑戦する</button>
+</section>
+
+<section class="card">
+<div>
+<div class="num">STAGE 02</div>
+<div class="emoji">🚴</div>
+<h2>競輪</h2>
+<p class="desc">バンクで位置取りと仕掛けを競う。</p>
+</div>
+<button id="b2" onclick="locked(2)">あと2勝で解放</button>
+</section>
+
+<section class="card">
+<div>
+<div class="num">STAGE 03</div>
+<div class="emoji">🚤</div>
+<h2>ボートレース</h2>
+<p class="desc">水面のターンと加速で勝利をつかめ。</p>
+</div>
+<button id="b3" onclick="locked(3)">累計3勝で解放</button>
+</section>
+
+<section class="card">
+<div>
+<div class="num">STAGE 04</div>
+<div class="emoji">🏎️</div>
+<h2>オートレース</h2>
+<p class="desc">コーナーを攻めて最後の王冠を目指せ。</p>
+</div>
+<button id="b4" onclick="locked(4)">累計5勝で解放</button>
+</section>
+</div>
+
+<div class="foot">
+ステージ2〜4は順番に制作します。<br>
+勝利数はこの端末のブラウザに保存されます。
+</div>
+</div>
+
+<script>
+const wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
+document.getElementById("wins").textContent=wins+"勝";
+
+function locked(stage){
+const need={2:2,3:3,4:5}[stage];
+if(wins<need){
+alert("累計"+need+"勝で解放されます。現在："+wins+"勝");
+}else{
+alert("この競技は現在制作中です。完成後にプレイできます。");
+}
+}
+
+document.getElementById("b2").textContent=wins>=2?"解放条件達成・制作中":"あと"+(2-wins)+"勝で解放";
+document.getElementById("b3").textContent=wins>=3?"解放条件達成・制作中":"あと"+(3-wins)+"勝で解放";
+document.getElementById("b4").textContent=wins>=5?"解放条件達成・制作中":"あと"+(5-wins)+"勝で解放";
+</script>
 </body>
 </html>
