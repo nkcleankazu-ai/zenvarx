@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>地獄の4冠王｜競走馬モデル検証</title>
+<title>地獄の4冠王｜競走馬3Dテスト</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10;color:white;font-family:Arial,sans-serif}
@@ -13,7 +13,7 @@ canvas{width:100%;height:100%;display:block}
 .top{position:absolute;top:0;left:0;right:0;padding:18px;background:linear-gradient(#080b10dd,transparent);pointer-events:none}
 .brand{font-size:10px;letter-spacing:4px;color:#d6b66f}
 h1{font-size:20px;margin:6px 0}
-#status{font-size:11px;color:#ddd}
+#status{font-size:12px;color:#ddd}
 .controls{position:absolute;bottom:20px;left:10px;right:10px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
 button{padding:12px;background:#17232e;color:white;border:1px solid #c5a65e;border-radius:9px;font-weight:bold}
 button.active{background:#c5a65e;color:#111}
@@ -29,9 +29,9 @@ button.active{background:#c5a65e;color:#111}
 <div class="top">
 <div class="brand">ZENVARX ORIGINAL GAME PROJECT</div>
 <h1>地獄の4冠王｜競走馬モデル</h1>
-<div id="status">高精細モデルを読み込み中…</div>
+<div id="status">ZENVARX内の馬データを読み込み中…</div>
 </div>
-<div id="loading">本物の競走馬モデルを読み込んでいます。<br>通信環境により時間がかかる場合があります。</div>
+<div id="loading">競走馬の3Dデータを読み込んでいます。</div>
 <div id="credit">Race Horse model by vinish.dev · CC BY 4.0</div>
 <div class="controls">
 <button id="gallop" class="active">全力疾走</button>
@@ -117,9 +117,7 @@ roof.position.set(0,5.2,-15);
 scene.add(roof);
 
 for(let i=0;i<9;i++){
-const post=new THREE.Mesh(
-new THREE.CylinderGeometry(.12,.16,5.2,8),railMat
-);
+const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,5.2,8),railMat);
 post.position.set(-12+i*3,2.6,-15);
 scene.add(post);
 }
@@ -132,8 +130,17 @@ let autoRotate=true;
 
 const loader=new GLTFLoader();
 
+function findClip(words){
+const key=Object.keys(actions).find(name=>
+words.some(word=>name.toLowerCase().includes(word))
+);
+return key||null;
+}
+
+const animationNames={};
+
 loader.load(
-"https://vinish-models.pages.dev/horses/race-horse.glb",
+"/race-horse.glb",
 gltf=>{
 const horse=gltf.scene;
 
@@ -141,15 +148,19 @@ horse.traverse(o=>{
 if(o.isMesh){
 o.castShadow=true;
 o.receiveShadow=true;
+if(o.material){
+o.material.needsUpdate=true;
+}
 }
 });
 
 const box=new THREE.Box3().setFromObject(horse);
 const size=box.getSize(new THREE.Vector3());
-horse.scale.setScalar(2.25/size.y);
+horse.scale.setScalar(2.25/(size.y||1));
 
 const scaledBox=new THREE.Box3().setFromObject(horse);
 horse.position.y-=scaledBox.min.y;
+
 scene.add(horse);
 
 mixer=new THREE.AnimationMixer(horse);
@@ -158,22 +169,36 @@ for(const clip of gltf.animations){
 actions[clip.name]=mixer.clipAction(clip);
 }
 
+animationNames.gallop=findClip(["gallop","run","race","canter"]);
+animationNames.trot=findClip(["trot"]);
+animationNames.walk=findClip(["walk"]);
+animationNames.idle=findClip(["idle","stand"]);
+
 loaded=true;
 loading.style.display="none";
-play("Gallop");
+status.textContent="馬モデル読み込み完了｜アニメーション "+gltf.animations.length+"種類";
+
+console.log("Horse animations:",gltf.animations.map(c=>c.name));
+
+play("gallop");
 camera.lookAt(0,1.15,0);
 
 },
 undefined,
 error=>{
-console.error(error);
-loading.innerHTML="モデルの読み込みに失敗しました。<br>通信環境を確認して再読み込みしてください。";
+console.error("Horse model load error:",error);
+loading.innerHTML="馬モデルの読み込みに失敗しました。<br>ページを再読み込みしてください。";
 status.textContent="モデル読み込みエラー";
 }
 );
 
-function play(name){
-if(!mixer||!actions[name])return;
+function play(type){
+if(!mixer)return;
+
+let name=animationNames[type];
+
+if(!name&&type==="gallop")name=Object.keys(actions)[0];
+if(!name)return;
 
 const next=actions[name];
 next.reset().fadeIn(.25).play();
@@ -181,23 +206,18 @@ next.reset().fadeIn(.25).play();
 if(active&&active!==next)active.fadeOut(.25);
 active=next;
 
-document.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".controls button").forEach(b=>b.classList.remove("active"));
 
-const ids={
-Gallop:"gallop",
-Trot:"trot",
-Walk:"walk",
-Idle:"idle"
-};
+const ids={gallop:"gallop",trot:"trot",walk:"walk",idle:"idle"};
+document.getElementById(ids[type])?.classList.add("active");
 
-document.getElementById(ids[name])?.classList.add("active");
-status.textContent="競走馬モデル読込完了｜"+name;
+status.textContent="競走馬モデル｜"+name;
 }
 
-document.getElementById("gallop").onclick=()=>play("Gallop");
-document.getElementById("trot").onclick=()=>play("Trot");
-document.getElementById("walk").onclick=()=>play("Walk");
-document.getElementById("idle").onclick=()=>play("Idle");
+document.getElementById("gallop").onclick=()=>play("gallop");
+document.getElementById("trot").onclick=()=>play("trot");
+document.getElementById("walk").onclick=()=>play("walk");
+document.getElementById("idle").onclick=()=>play("idle");
 
 document.getElementById("rotate").onclick=e=>{
 autoRotate=!autoRotate;
