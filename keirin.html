@@ -285,9 +285,6 @@ numberFace.position.set(0,1.48,-.123);bike.add(numberFace);
 
 return {group,bike,wheels,legL,legR,index,progress:0,lane:index===0?0:(index-1)*.22-.55,speed:0,phase:Math.random()*TAU,finished:false};
 }
-</script>
-</body>
-</html>
 
 function trackPosition(progress,laneOffset){
 const angle=-Math.PI/2-(progress/TOTAL)*TAU*4;
