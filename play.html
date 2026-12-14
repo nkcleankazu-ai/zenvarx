@@ -44,6 +44,11 @@ main{max-width:1200px;margin:auto;padding:10px}
 #accelerate{background:#745329;border-color:#d9b66c}
 #jump{background:#285b75}
 .note{font-size:10px;color:#aeb9ad;line-height:1.7;margin:8px 0 0}
+.selectionGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choiceField{display:flex;flex-direction:column;gap:6px}
+.choiceField label{font-size:11px;color:#d8c58e}
+.choiceField select{width:100%;padding:12px 10px;border:1px solid #9a895e;border-radius:8px;background:#101a14;color:#fff;font-size:14px}
+.choicePreview{margin-top:8px;padding:9px;background:#0c1510;border-radius:7px;color:#c8d1c5;font-size:11px;line-height:1.6}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .stat{background:#0c1510;padding:8px;text-align:center;border-radius:6px}
 .stat small{display:block;font-size:9px;color:#aab5a8}
@@ -63,6 +68,7 @@ main{max-width:1200px;margin:auto;padding:10px}
  .control{min-height:57px;font-size:10px}
  .control span{font-size:19px}
  .gifts{grid-template-columns:repeat(3,1fr)}
+ .selectionGrid{grid-template-columns:1fr 1fr}
 }
 </style>
 <script type="importmap">
@@ -109,6 +115,33 @@ main{max-width:1200px;margin:auto;padding:10px}
  </section>
 
  <section class="panel">
+  <h2>馬・騎手セレクト / YOUR TEAM</h2>
+  <div class="selectionGrid">
+   <div class="choiceField">
+    <label for="horseSelect">🏇 競走馬を選ぶ</label>
+    <select id="horseSelect">
+     <option value="0">サラブレッド・鹿毛</option>
+     <option value="1">重戦車・黒鹿毛</option>
+     <option value="2">白銀の名馬・芦毛</option>
+     <option value="3">漆黒の疾風・青毛</option>
+    </select>
+   </div>
+   <div class="choiceField">
+    <label for="jockeySelect">🏇 騎手を選ぶ</label>
+    <select id="jockeySelect">
+     <option value="0">ゴールドスター</option>
+     <option value="1">ブルーインパクト</option>
+     <option value="2">レッドファルコン</option>
+     <option value="3">グリーンアロー</option>
+     <option value="4">パープルナイト</option>
+    </select>
+   </div>
+  </div>
+  <div class="choicePreview" id="selectionPreview">選択中：サラブレッド・鹿毛 × ゴールドスター<br>馬の毛色・体格と騎手の勝負服が変わります。</div>
+  <p class="note">レース開始前に選択できます。レース中は変更できません。</p>
+ </section>
+
+ <section class="panel">
   <h2>PLAYER CONTROL / プレイヤー操作</h2>
   <div class="controls">
    <button class="control" id="left"><span>◀</span>左へ</button>
@@ -133,7 +166,7 @@ main{max-width:1200px;margin:auto;padding:10px}
  <section class="panel">
   <h2>視聴者ギフト / 15 UNIQUE EFFECTS</h2>
   <div class="gifts" id="gifts"></div>
-  <p class="note">各ギフトは異なる効果を持ちます。現在はゲーム内テスト用です。TikTok LIVEの実ギフト接続はまだ行っていません。</p>
+  <p class="note">各ギフトはゲーム内テスト用です。TikTok LIVEの実ギフト接続はまだ行っていません。</p>
  </section>
 
  <section class="panel">
@@ -297,6 +330,20 @@ function buildHurdle(distance,type){
 [[260,"hedge"],[570,"water"],[890,"brush"],[1240,"rail"],[1570,"hedge"],[1900,"water"],[2250,"brush"],[2580,"rail"],[2840,"hedge"]].forEach(([d,k])=>buildHurdle(d,k));
 
 let horseTemplate=null,horseClips=[],racers=[],player=null;
+let selectedHorse=0,selectedJockey=0;
+const horseChoices=[
+ {name:"サラブレッド・鹿毛",tint:0x98512f,sx:1,sy:1,sz:1},
+ {name:"重戦車・黒鹿毛",tint:0x38251d,sx:1.12,sy:1.02,sz:1.12},
+ {name:"白銀の名馬・芦毛",tint:0xb8b8b2,sx:.98,sy:1,sz:1},
+ {name:"漆黒の疾風・青毛",tint:0x17191c,sx:.96,sy:1.03,sz:.98}
+];
+const jockeyChoices=[
+ {name:"ゴールドスター",shirt:0xc49b35,helmet:0xf0d47a},
+ {name:"ブルーインパクト",shirt:0x1766b0,helmet:0xe8e8e8},
+ {name:"レッドファルコン",shirt:0xb52d32,helmet:0xe8e8e8},
+ {name:"グリーンアロー",shirt:0x23804a,helmet:0xf2d34e},
+ {name:"パープルナイト",shirt:0x7041a2,helmet:0xe9e4f4}
+];
 let modelReady=false,running=false,finished=false,countdown=false;
 let distance=0,totalDistance=3000,speed=0,stamina=100,lane=0;
 let boostTime=0,boostPower=0,slowTime=0,jumpTime=0,jumpCooldown=0;
@@ -328,7 +375,6 @@ function raceCommentary(){
  }
  if(distance>totalDistance-450&&distance<totalDistance-430)speak("さあ最終直線へ！最後の勝負です！",true);
 }
-
 function log(message){
  const el=$("log");
  el.innerHTML="<div>▶ "+message+"</div>"+el.innerHTML;
@@ -351,9 +397,9 @@ function applyBoost(power,duration,label){
  log(label+" 発動！ "+duration+"秒間ブースト！");
 }
 
-function addRider(model,color){
+function addRider(model,color,helmetColor){
  const rider=new THREE.Group();
- const shirt=mat(color),pants=mat(0x20252b),skin=mat(0xb98262),helmet=mat(0xd7bd73,.35);
+ const shirt=mat(color),pants=mat(0x20252b),skin=mat(0xb98262),helmet=mat(helmetColor,.35);
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),shirt);
  torso.position.set(0,.48,-.08);torso.rotation.x=-.65;rider.add(torso);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin);
@@ -378,13 +424,21 @@ function addRider(model,color){
 function makeRacer(isPlayer,index){
  const root=new THREE.Group();
  const model=SkeletonUtils.clone(horseTemplate);
+ const horseChoice=isPlayer?horseChoices[selectedHorse]:horseChoices[index%horseChoices.length];
+ const jockeyChoice=isPlayer?jockeyChoices[selectedJockey]:jockeyChoices[(index+1)%jockeyChoices.length];
+ model.traverse(o=>{
+  if(o.isMesh&&o.material){
+   const tint=m=>{const c=m.clone();if(c.color)c.color.setHex(horseChoice.tint);return c};
+   o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);
+  }
+ });
  const box=new THREE.Box3().setFromObject(model);
  const size=new THREE.Vector3();box.getSize(size);
  const scale=2.35/Math.max(size.y,.01);
- model.scale.setScalar(scale);
+ model.scale.set(scale*horseChoice.sx,scale*horseChoice.sy,scale*horseChoice.sz);
  const scaledBox=new THREE.Box3().setFromObject(model);
  model.position.y-=scaledBox.min.y;
- addRider(model,[0xc34a38,0x326b9c,0x4a8b56,0x8a5d9d][index%4]);
+ addRider(model,jockeyChoice.shirt,jockeyChoice.helmet);
  root.add(model);scene.add(root);
  const mixer=new THREE.AnimationMixer(model);
  const gallop=horseClips.find(c=>/gallop/i.test(c.name))||horseClips.find(c=>/trot/i.test(c.name))||horseClips[0];
@@ -394,7 +448,19 @@ function makeRacer(isPlayer,index){
 function createRacers(){
  racers.forEach(r=>scene.remove(r.root));racers=[];
  for(let i=0;i<4;i++)racers.push(makeRacer(i===0,i));
- player=racers[0];placeRacers();
+ player=racers[0];placeRacers();updateHUD();
+}
+function updateSelectionPreview(){
+ const h=horseChoices[selectedHorse],j=jockeyChoices[selectedJockey];
+ $("selectionPreview").innerHTML="選択中：<strong>"+h.name+"</strong> × <strong>"+j.name+"</strong><br>馬の毛色・体格と騎手の勝負服に反映されます。";
+}
+function applySelection(){
+ if(running||countdown)return;
+ selectedHorse=Number($("horseSelect").value);
+ selectedJockey=Number($("jockeySelect").value);
+ updateSelectionPreview();
+ if(modelReady)createRacers();
+ log("騎乗チーム変更："+horseChoices[selectedHorse].name+" / "+jockeyChoices[selectedJockey].name);
 }
 function placeRacers(){
  racers.forEach(r=>{
@@ -589,6 +655,10 @@ window.addEventListener("keyup",e=>{
 });
 
 $("startBtn").addEventListener("click",startSequence);
+$("horseSelect").addEventListener("change",applySelection);
+$("jockeySelect").addEventListener("change",applySelection);
+updateSelectionPreview();
+
 $("soundToggle").addEventListener("click",()=>{
  commentaryOn=!commentaryOn;
  $("soundToggle").textContent=commentaryOn?"🔊 実況ON":"🔇 実況OFF";
