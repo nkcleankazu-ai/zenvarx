@@ -374,7 +374,7 @@ const jockeyChoices=[
 let modelReady=false,running=false,finished=false,countdown=false;
 let distance=0,totalDistance=3000,speed=0,stamina=100,lane=0;
 let boostTime=0,boostPower=0,slowTime=0,jumpTime=0,jumpCooldown=0;
-let mudTime=0,rainTime=0,lastTime=0,wins=0;
+let mudTime=0,rainTime=0,lastTime=0,wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
 let controls={left:false,right:false,accelerate:false,brake:false,jump:false};
 let effectTimeout=null;
 let commentaryOn=true,lastRank=0,lastCall=0,lastMilestone=0;
@@ -478,7 +478,7 @@ rider.add(mesh);
 return mesh;
 }
 function sphere(radius,material,x,y,z){
-const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,16,12),material);
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,16,12),material);
 mesh.position.set(x,y,z);
 mesh.castShadow=true;
 mesh.receiveShadow=true;
@@ -801,7 +801,10 @@ const order=[...racers].sort((a,b)=>b.progress-a.progress);
 const rank=order.findIndex(r=>r.isPlayer)+1;
 $("message").textContent=rank===1?"🏆 1着！地獄の4冠王！":rank+"着でゴール";
 log(rank===1?"優勝！見事な走り！":rank+"着でゴール！");
-if(rank===1)wins++;
+if(rank===1){
+  wins++;
+  localStorage.setItem("hell4crown_total_wins",String(wins));
+}
 $("startScreen").style.display="flex";
 $("countText").textContent=rank===1?"🏆 WINNER!":rank+"位 FINISH";
 $("startBtn").disabled=false;
