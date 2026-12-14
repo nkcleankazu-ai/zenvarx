@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101812">
+<title>地獄の4冠王｜ステージ選択</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101812;color:#fff;font-family:Arial,"Noto Sans JP",sans-serif}
+header{padding:17px 15px;background:#111a16;border-bottom:1px solid #b99a58;text-align:center}
+.brand{font-size:22px;font-weight:900;letter-spacing:4px;color:#e6ca82}
+.sub{font-size:10px;color:#aab5a8;letter-spacing:2px;margin-top:5px}
+main{max-width:900px;margin:auto;padding:18px 13px 40px}
+.hero{text-align:center;padding:22px 5px 18px}
+.hero h1{font-size:27px;color:#f0d58e;letter-spacing:3px;margin:0 0 8px}
+.hero p{font-size:12px;color:#bdc7bb;line-height:1.8;margin:0}
+.progress{margin:12px 0 20px;padding:15px;background:#19251d;border:1px solid #927b49;border-radius:12px;text-align:center}
+.progress small{display:block;color:#c5cbbb;font-size:11px}
+.progress strong{display:block;font-size:28px;color:#f2d58c;margin:4px}
+.progress span{font-size:10px;color:#aeb9ad}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stage{position:relative;min-height:190px;padding:15px 12px;border:1px solid #53664f;border-radius:12px;background:linear-gradient(145deg,#24372a,#111b15);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.stage.available{border:2px solid #d4b66d}
+.stage.locked{filter:saturate(.55);background:linear-gradient(145deg,#252b28,#151917)}
+.stageNumber{font-size:10px;letter-spacing:2px;color:#d9bd78}
+.stageIcon{font-size:35px;margin:8px 0}
+.stage h2{font-size:17px;color:#f0d58e;margin:0 0 5px}
+.stage p{font-size:10px;color:#bdc7bb;line-height:1.6;margin:0}
+.status{font-size:10px;font-weight:bold;margin-top:12px;padding:8px;border-radius:6px;text-align:center;background:#344c37;color:#c9f2c9}
+.locked .status{background:#343a36;color:#c0c5c0}
+.developing .status{background:#514329;color:#f4d68d}
+button{border:0;cursor:pointer;font-weight:bold}
+.play{width:100%;padding:11px;margin-top:10px;border-radius:7px;background:linear-gradient(110deg,#e6c879,#a77c32);color:#17130a;font-size:13px}
+.play:active{transform:scale(.98)}
+.requirement{text-align:center;color:#b7c1b4;font-size:11px;line-height:1.8;margin:17px 0}
+#gameView{display:none;position:fixed;inset:0;background:#101812;z-index:10}
+#gameFrame{width:100%;height:100%;border:0;display:block}
+#backButton{position:absolute;z-index:12;top:8px;left:8px;padding:9px 13px;border-radius:8px;background:#d4b66d;color:#17130a;font-size:12px;box-shadow:0 2px 12px #0008}
+#notice{display:none;position:fixed;inset:0;z-index:20;background:#000b;align-items:center;justify-content:center;padding:20px}
+.noticeBox{max-width:340px;width:100%;padding:23px;background:#17231c;border:1px solid #d4b66d;border-radius:13px;text-align:center}
+.noticeBox h2{color:#f0d58e;font-size:19px}
+.noticeBox p{font-size:12px;color:#d0d6ce;line-height:1.8}
+.noticeBox button{padding:11px 30px;background:#d4b66d;border-radius:7px}
+footer{text-align:center;color:#728074;font-size:9px;padding:25px}
+@media(max-width:420px){
+main{padding:12px 9px 30px}
+.grid{gap:8px}
+.stage{min-height:185px;padding:11px 9px}
+.stage h2{font-size:15px}
+.stageIcon{font-size:30px}
+.hero h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">ZENVARX</div>
+<div class="sub">FOUR CROWN KING</div>
+</header>
+
+<main id="menu">
+<div class="hero">
+<h1>地獄の4冠王</h1>
+<p>4つの競技を制覇せよ。<br>勝利を重ねて次のステージを解放しよう。</p>
+</div>
+
+<div class="progress">
+<small>YOUR RECORD / 累計勝利数</small>
+<strong id="wins">0勝</strong>
+<span>勝利数に応じて次のステージが解放される</span>
+</div>
+
+<div class="grid">
+<div class="stage available">
+<div>
+<div class="stageNumber">STAGE 01</div>
+<div class="stageIcon">🏇</div>
+<h2>障害物競馬</h2>
+<p>3000m・3周。障害物を越え、ライバルを抜き去れ。</p>
+</div>
+<div>
+<div class="status">PLAY NOW / プレイ可能</div>
+<button class="play" onclick="startGame()">ステージ1に挑戦</button>
+</div>
+</div>
+
+<div class="stage" id="stage2">
+<div>
+<div class="stageNumber">STAGE 02</div>
+<div class="stageIcon">🚴</div>
+<h2>競輪</h2>
+<p>バンクを駆け抜けろ。位置取りと仕掛けが勝負を決める。</p>
+</div>
+<div>
+<div class="status" id="status2">あと2勝で解放</div>
+</div>
+</div>
+
+<div class="stage" id="stage3">
+<div>
+<div class="stageNumber">STAGE 03</div>
+<div class="stageIcon">🚤</div>
+<h2>ボートレース</h2>
+<p>水面を切り裂け。ターンと加速で勝利をつかめ。</p>
+</div>
+<div>
+<div class="status" id="status3">累計3勝で解放</div>
+</div>
+</div>
+
+<div class="stage" id="stage4">
+<div>
+<div class="stageNumber">STAGE 04</div>
+<div class="stageIcon">🏎️</div>
+<h2>オートレース</h2>
+<p>最終ステージ。コーナーを攻めて4冠を目指せ。</p>
+</div>
+<div>
+<div class="status" id="status4">累計5勝で解放</div>
+</div>
+</div>
+</div>
+
+<div class="requirement">
+ステージ2：2勝で解放<br>
+ステージ3：累計3勝で解放<br>
+ステージ4：累計5勝で解放<br>
+<br>
+※競輪・ボート・オートは順次制作中です。<br>
+解放条件を満たしても、完成まではプレイできません。
+</div>
+</main>
+
+<div id="gameView">
+<button id="backButton" onclick="backToStages()">← ステージ選択</button>
+<iframe id="gameFrame" title="ステージ1 障害物競馬"></iframe>
+</div>
+
+<div id="notice">
+<div class="noticeBox">
+<h2 id="noticeTitle">制作中</h2>
+<p id="noticeText">このステージは現在制作中です。</p>
+<button onclick="closeNotice()">戻る</button>
+</div>
+</div>
+
+<footer>ZENVARX © 地獄の4冠王</footer>
+
+<script>
+const KEY="hell4crown_total_wins";
+let totalWins=Number(localStorage.getItem(KEY)||0);
+let lastSeenWins=totalWins;
+let monitor=null;
+
+function renderStages(){
+totalWins=Math.max(totalWins,Number(localStorage.getItem(KEY)||0));
+document.getElementById("wins").textContent=totalWins+"勝";
+
+const stages=[
+{number:2,required:2},
+{number:3,required:3},
+{number:4,required:5}
+];
+
+stages.forEach(stage=>{
+const card=document.getElementById("stage"+stage.number);
+const status=document.getElementById("status"+stage.number);
+const unlocked=totalWins>=stage.required;
+card.classList.toggle("locked",!unlocked);
+card.classList.toggle("developing",unlocked);
+status.textContent=unlocked
+?"解放条件達成！ / 制作中"
+:"🔒 あと"+(stage.required-totalWins)+"勝で解放";
+});
+}
+
+function startGame(){
+document.getElementById("menu").style.display="none";
+document.getElementById("gameView").style.display="block";
+const frame=document.getElementById("gameFrame");
+frame.src="./play.html";
+monitor=setInterval(checkGameWins,1000);
+}
+
+function checkGameWins(){
+try{
+const frame=document.getElementById("gameFrame");
+const doc=frame.contentDocument;
+if(!doc)return;
+const loading=doc.getElementById("loading");
+if(!loading)return;
+const match=loading.textContent.match(/累計勝利\s*(\d+)\s*勝/);
+if(!match)return;
+const current=Number(match[1]);
+if(current>lastSeenWins){
+totalWins=Math.max(totalWins,current);
+lastSeenWins=current;
+localStorage.setItem(KEY,String(totalWins));
+renderStages();
+}
+}catch(e){}
+}
+
+function backToStages(){
+checkGameWins();
+if(monitor)clearInterval(monitor);
+monitor=null;
+const frame=document.getElementById("gameFrame");
+frame.src="about:blank";
+document.getElementById("gameView").style.display="none";
+document.getElementById("menu").style.display="block";
+renderStages();
+window.scrollTo(0,0);
+}
+
+function closeNotice(){
+document.getElementById("notice").style.display="none";
+}
+
+renderStages();
+</script>
+</body>
+</html>
