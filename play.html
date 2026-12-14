@@ -4,1123 +4,575 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101812">
 <title>地獄の4冠王 | ZENVARX</title>
 <style>
 *{box-sizing:border-box}
-:root{--green:#16834d;--gold:#e7b84e;--blue:#168dcc}
-body{margin:0;background:linear-gradient(180deg,#dff5ff,#f5fff1 48%,#e5f8dc);color:#183b2c;font-family:Arial,"Noto Sans JP",sans-serif}
-header{padding:18px 12px;text-align:center;background:linear-gradient(120deg,#087b50,#16a66c 55%,#e5b84c);color:white;box-shadow:0 4px 14px #387b4a44}
-.logo{font-size:11px;letter-spacing:7px;font-weight:bold}
-h1{font-size:29px;margin:5px;text-shadow:0 3px 4px #145a3b}
-header p{font-size:12px;margin:5px;color:#f1ffe9}
-main{max-width:1150px;margin:auto;padding:12px}
-.panel{background:rgba(255,255,255,.94);border:1px solid #c8e5cc;border-radius:17px;padding:14px;margin-bottom:12px;box-shadow:0 5px 16px #39794b16}
-h2{font-size:16px;color:#147447;margin:0 0 12px}
-.note{font-size:11px;color:#648071;line-height:1.7}
-button,select{font:inherit}
-button{border:0;border-radius:11px;padding:11px 14px;background:#e5f4e9;color:#174d32;font-weight:bold;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.4}
-button.gold{background:linear-gradient(120deg,#d69a28,#ffdf83);color:#50340b;box-shadow:0 3px 8px #d3a64c55}
-button.green{background:linear-gradient(120deg,#087a48,#27b875);color:white}
-button.blue{background:linear-gradient(120deg,#168dcc,#62c9ed);color:white}
-button.red{background:linear-gradient(120deg,#bd493e,#ef8870);color:white}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-select{width:100%;padding:12px;border:1px solid #b7d9c1;border-radius:10px;background:white;color:#194b32;margin:5px 0 12px}
-.game-shell{position:relative;overflow:hidden;border:3px solid #fff;border-radius:17px;background:#75c9ed;box-shadow:0 5px 20px #276c4b33}
-canvas{display:block;width:100%;height:auto;touch-action:none}
-.hud{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
-.hudbox{background:#ffffffdf;border:1px solid #e4bd57;border-radius:10px;padding:6px 10px;text-align:center;min-width:65px;box-shadow:0 2px 5px #285a3633}
-.hudbox small{display:block;font-size:9px;color:#52715d}
-.hudbox strong{font-size:17px;color:#176b43}
-#raceMessage{position:absolute;top:30%;left:0;right:0;text-align:center;font-size:34px;font-weight:1000;color:#fff;text-shadow:0 3px 5px #155a37,0 0 12px #e5a52e;pointer-events:none}
-#raceMessage small{display:block;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
-.stat{background:#eff9ee;border:1px solid #d5ebd2;border-radius:10px;padding:8px;text-align:center}
-.stat small{display:block;font-size:10px;color:#6b8974}
-.stat strong{font-size:17px;color:#197247}
-.gauge{height:9px;background:#cde3d0;border-radius:10px;overflow:hidden;margin-top:5px}
-.gauge div{height:100%;width:100%;background:linear-gradient(90deg,#25b96a,#f0c34d)}
-.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
-.control{height:68px;font-size:14px;background:linear-gradient(145deg,#fff,#dcefe2);border:1px solid #a8d2b2;box-shadow:0 3px 7px #367b4930}
-.control span{display:block;font-size:24px}
-.jump{background:linear-gradient(145deg,#d7f4ff,#8bd6f1);color:#075b83}
-.boost{grid-column:1/4;background:linear-gradient(120deg,#d88b20,#ffda69);color:#513408}
-.result{text-align:center;font-size:23px;font-weight:bold;color:#bd8120;padding:10px}
-.giftgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.gift{min-height:74px;padding:6px 3px;background:linear-gradient(145deg,#fff,#e8f5e9);border:1px solid #c7e3ca}
-.gift span{display:block;font-size:23px}
-.gift strong{display:block;font-size:11px}
-.gift small{display:block;font-size:9px;color:#8a9b8c}
-.audience{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.viewer{padding:8px 4px;text-align:center;border-radius:10px;background:#fff5d8;border:1px solid #f0d58d}
-.viewer span{display:block;font-size:22px}
-.viewer strong{font-size:10px;color:#77521c}
-.log{height:115px;overflow:auto;background:#f0f8ef;border:1px solid #d4e9d2;padding:8px;border-radius:10px;font-size:11px}
-.log div{padding:5px;border-bottom:1px solid #dcebdd}
-.stage{display:flex;gap:8px;flex-wrap:wrap}
-.stage div{flex:1;min-width:110px;padding:10px;border-radius:10px;background:#eff8ed;text-align:center;border:1px solid #d3e8d0}
-.stage strong{display:block;color:#24764b}
-footer{text-align:center;color:#6c9677;font-size:10px;padding:20px}
+html,body{margin:0;width:100%;min-height:100%;background:#101812;color:#fff;font-family:Arial,"Noto Sans JP",sans-serif}
+body{overflow-x:hidden}
+header{height:54px;background:#111a16;border-bottom:1px solid #b99a58;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.brand{font-size:17px;letter-spacing:3px;color:#e4c77e;font-weight:bold}
+.subbrand{font-size:9px;color:#9ca99d;letter-spacing:2px}
+main{max-width:1200px;margin:auto;padding:10px}
+#arena{height:min(68vh,680px);min-height:390px;position:relative;overflow:hidden;border:1px solid #65745e;border-radius:10px;background:#8eb2c2}
+#arena canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:3}
+.hudbox{background:#07110dcc;border:1px solid #b99a5866;border-radius:7px;padding:7px 10px;text-shadow:0 1px 3px #000;min-width:70px}
+.hudbox small{display:block;font-size:9px;color:#c8c7b9}
+.hudbox strong{font-size:17px;color:#f2d58c}
+#message{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#07110dcc;border:1px solid #b99a58;border-radius:20px;padding:7px 15px;font-size:11px;white-space:nowrap;z-index:3}
+#startScreen{position:absolute;inset:0;z-index:10;background:linear-gradient(180deg,#07110bdb,#07110b99);display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+.startPanel{width:min(390px,94%);padding:22px 18px;background:#101b16ed;border:1px solid #d2b46d;border-radius:15px;box-shadow:0 15px 70px #000a}
+.startTitle{font-size:25px;font-weight:900;letter-spacing:3px;color:#f1d58d}
+.startSub{font-size:11px;color:#bdc6bb;margin:6px 0 18px}
+.lights{display:flex;justify-content:center;gap:15px;margin:16px auto 20px}
+.light{width:49px;height:49px;border-radius:50%;background:#252a28;border:4px solid #555d57;box-shadow:inset 0 0 12px #000}
+.light.red.on{background:#ff2929;box-shadow:0 0 25px #ff2929,inset 0 0 9px #fff}
+.light.yellow.on{background:#ffd32a;box-shadow:0 0 25px #ffd32a,inset 0 0 9px #fff}
+.light.green.on{background:#36f36c;box-shadow:0 0 25px #36f36c,inset 0 0 9px #fff}
+#countText{font-size:24px;font-weight:bold;color:#f4d98e;min-height:34px}
+#startBtn{width:100%;padding:15px;border:0;border-radius:8px;background:linear-gradient(110deg,#e6c879,#a77c32);color:#17130a;font-weight:900;font-size:17px;letter-spacing:2px}
+#startBtn:disabled{opacity:.45}
+#loading{font-size:11px;color:#c5c5b7;margin-top:10px}
+.panel{margin-top:10px;padding:12px;background:#17231c;border:1px solid #3c5140;border-radius:9px}
+.panel h2{margin:0 0 9px;font-size:13px;color:#e4c77e;letter-spacing:1px}
+.controls{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.control{min-height:62px;border:1px solid #71816e;border-radius:9px;background:#26392c;color:white;font-size:12px;font-weight:bold;touch-action:none;user-select:none}
+.control span{display:block;font-size:21px;margin-bottom:3px}
+.control.active{background:#9a7537;color:#fff1c8}
+#accelerate{background:#745329;border-color:#d9b66c}
+#jump{background:#285b75}
+.note{font-size:10px;color:#aeb9ad;line-height:1.7;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat{background:#0c1510;padding:8px;text-align:center;border-radius:6px}
+.stat small{display:block;font-size:9px;color:#aab5a8}
+.stat strong{font-size:16px;color:#e7ca83}
+.gifts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.gift{background:#26372c;color:white;border:1px solid #60705d;border-radius:7px;padding:9px 3px;font-size:11px}
+.gift small{display:block;color:#e5c77e;font-size:9px;margin-top:4px}
+#log{height:75px;overflow:auto;background:#0b130e;padding:8px;font-size:10px;color:#d5d9d1}
 @media(max-width:600px){
- main{padding:6px}.panel{padding:10px}
- h1{font-size:24px}.hudbox{min-width:0;padding:5px 6px}
- .hudbox strong{font-size:13px}.stats{grid-template-columns:repeat(2,1fr)}
- .giftgrid{grid-template-columns:repeat(3,1fr)}
- .audience{grid-template-columns:repeat(3,1fr)}
- .control{height:65px}
+ main{padding:6px}
+ #arena{height:57vh;min-height:350px}
+ .hudbox{padding:5px 6px;min-width:0;flex:1}
+ .hudbox strong{font-size:14px}
+ .hudbox small{font-size:8px}
+ .controls{grid-template-columns:repeat(5,1fr);gap:4px}
+ .control{min-height:57px;font-size:10px}
+ .control span{font-size:19px}
+ .gifts{grid-template-columns:repeat(3,1fr)}
 }
 </style>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+ }
+}
+</script>
 </head>
 <body>
 <header>
- <div class="logo">ZENVARX PRESENTS</div>
- <h1>地獄の4冠王</h1>
- <p>勝つのは誰だ。観客を巻き込む障害物競馬アクション！</p>
+ <div class="brand">ZENVARX</div>
+ <div class="subbrand">FOUR CROWN KING / 3D RACE</div>
 </header>
-
 <main>
-<section class="panel">
- <h2>🏇 出走馬・騎手・視点</h2>
- <label class="note">自分の競走馬</label>
- <select id="horseSelect"></select>
- <div class="note" id="horseInfo"></div>
- <label class="note">騎手</label>
- <select id="jockeySelect"></select>
- <label class="note">カメラ視点</label>
- <select id="cameraSelect">
-  <option value="behind">後方追走カメラ</option>
-  <option value="low">低位置・迫力カメラ</option>
-  <option value="wide">ワイドカメラ</option>
- </select>
-</section>
-
-<section class="panel">
- <h2>🏆 RACE ARENA</h2>
- <div class="game-shell">
-  <canvas id="game" width="1000" height="620"></canvas>
+ <div id="arena">
   <div class="hud">
    <div class="hudbox"><small>走行距離</small><strong id="distance">0m</strong></div>
-   <div class="hudbox"><small>順位</small><strong id="rank">-</strong></div>
-   <div class="hudbox"><small>周回</small><strong id="lap">0/3</strong></div>
-   <div class="hudbox"><small>速度</small><strong id="speed">0</strong></div>
+   <div class="hudbox"><small>残り距離</small><strong id="remain">3000m</strong></div>
+   <div class="hudbox"><small>順位</small><strong id="rank">---</strong></div>
+   <div class="hudbox"><small>速度</small><strong id="speed">0 km/h</strong></div>
   </div>
-  <div id="raceMessage">READY!<small>レース開始を押そう！</small></div>
+  <div id="message">馬の読み込み中...</div>
+  <div id="startScreen">
+   <div class="startPanel">
+    <div class="startTitle">地獄の4冠王</div>
+    <div class="startSub">3000 METERS / 3 LAPS / STEEPLECHASE</div>
+    <div class="lights">
+     <div class="light red" id="redLight"></div>
+     <div class="light yellow" id="yellowLight"></div>
+     <div class="light green" id="greenLight"></div>
+    </div>
+    <div id="countText">READY</div>
+    <button id="startBtn" disabled>🚥 START</button>
+    <div id="loading">3D競走馬を読み込んでいます...</div>
+   </div>
+  </div>
  </div>
 
- <div class="stats">
-  <div class="stat"><small>残り距離</small><strong id="remaining">3000m</strong></div>
-  <div class="stat"><small>スタミナ</small><strong id="staminaText">100%</strong><div class="gauge"><div id="staminaBar"></div></div></div>
-  <div class="stat"><small>コース位置</small><strong id="laneText">中央</strong></div>
-  <div class="stat"><small>次の障害物</small><strong id="obstacleText">なし</strong></div>
- </div>
+ <section class="panel">
+  <h2>PLAYER CONTROL / プレイヤー操作</h2>
+  <div class="controls">
+   <button class="control" id="left"><span>◀</span>左へ</button>
+   <button class="control" id="brake"><span>▼</span>減速</button>
+   <button class="control" id="jump"><span>⬆</span>ジャンプ</button>
+   <button class="control" id="accelerate"><span>▲</span>アクセル</button>
+   <button class="control" id="right"><span>▶</span>右へ</button>
+  </div>
+  <p class="note">PC：← → で左右、↑ または W で加速、↓ または S で減速、スペースでジャンプ。スマホ・iPad：画面のボタンを押し続けて操作。アクセルを離すと減速します。自動走行ではありません。</p>
+ </section>
 
- <div class="controls">
-  <button class="control" id="left"><span>⬅</span>左へ</button>
-  <button class="control jump" id="jump"><span>⬆</span>ジャンプ</button>
-  <button class="control" id="right"><span>➡</span>右へ</button>
-  <button class="control boost" id="boost"><span>⚡</span>加速・長押し</button>
- </div>
- <p class="note">
-  PC：← → または A・Dで移動、スペースでジャンプ、Shiftで加速。<br>
-  iPad・スマホ：画面の操作ボタンを押してプレイ。障害物に合わせてジャンプ！
- </p>
- <div class="row">
-  <button class="green" id="start">レース開始</button>
-  <button id="reset">リセット</button>
- </div>
- <div class="result" id="result"></div>
-</section>
+ <section class="panel">
+  <h2>RACE STATUS</h2>
+  <div class="stats">
+   <div class="stat"><small>周回</small><strong id="lap">0 / 3</strong></div>
+   <div class="stat"><small>スタミナ</small><strong id="stamina">100%</strong></div>
+   <div class="stat"><small>障害物</small><strong id="obstacle">---</strong></div>
+   <div class="stat"><small>ゴール距離</small><strong id="target">3000m</strong></div>
+  </div>
+ </section>
 
-<section class="panel">
- <h2>🎉 観客席・視聴者エリア</h2>
- <p class="note">観客が応援し、旗を振る演出。現在はデモ観客です。TikTok LIVEの実際のユーザー名・コメント連携は別途接続します。</p>
- <div class="audience" id="audience"></div>
-</section>
+ <section class="panel">
+  <h2>視聴者ギフト / EFFECT TEST</h2>
+  <div class="gifts" id="gifts"></div>
+  <p class="note">現在はゲーム内テスト用です。TikTok LIVEの実ギフト・視聴者名との接続はまだ行っていません。</p>
+ </section>
 
-<section class="panel">
- <h2>🎁 視聴者ギフト・イベント 15種類</h2>
- <p class="note">レース中にイベントを発生させます。応援だけでなく妨害も可能。現在は動作確認用デモボタンです。</p>
- <div class="giftgrid" id="gifts"></div>
-</section>
-
-<section class="panel">
- <h2>👑 4冠ステージ構想</h2>
- <div class="stage">
-  <div><strong>第1冠・競馬</strong><span>制作中</span></div>
-  <div><strong>第2冠・競輪</strong><span>次のステージ</span></div>
-  <div><strong>第3冠・競艇</strong><span>将来追加</span></div>
-  <div><strong>第4冠・オート</strong><span>将来追加</span></div>
- </div>
-</section>
-
-<section class="panel">
- <h2>📊 レース記録</h2>
- <div class="stats">
-  <div class="stat"><small>所持コイン</small><strong id="coins">100</strong></div>
-  <div class="stat"><small>累計勝利</small><strong id="wins">0</strong></div>
-  <div class="stat"><small>予想的中</small><strong id="hits">0</strong></div>
-  <div class="stat"><small>予想回数</small><strong id="bets">0</strong></div>
- </div>
- <div class="row" id="predictions" style="margin-top:9px"></div>
-</section>
-
-<section class="panel">
- <h2>📣 実況・イベントログ</h2>
- <div class="log" id="log">地獄の4冠王、まもなくゲートイン！</div>
-</section>
+ <section class="panel">
+  <h2>RACE LIVE LOG</h2>
+  <div id="log">競走馬の読み込みを開始しました。</div>
+ </section>
 </main>
 
-<footer>ZENVARX © 地獄の4冠王</footer>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
-<script>
-"use strict";
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const W=1000,H=620;
 const $=id=>document.getElementById(id);
+const arena=$("arena");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9db9c6);
+scene.fog=new THREE.Fog(0x9db9c6,130,310);
 
-const horses=[
- {name:"マルマルホワイト",color:"#e9dfcd",mane:"#654b3a",speed:1,desc:"バランス型・初心者向け"},
- {name:"ばんばキング",color:"#514238",mane:"#201713",speed:.94,desc:"重量級・パワー型"},
- {name:"ブラックファング",color:"#171b22",mane:"#050609",speed:1.08,desc:"快速・逃げ型"},
- {name:"レッドブレイズ",color:"#8e3d2c",mane:"#321512",speed:1.04,desc:"先行型"},
- {name:"ナイトストーム",color:"#414b5d",mane:"#161b25",speed:1.03,desc:"差し型"},
- {name:"シルバーアロー",color:"#b8bec6",mane:"#626c78",speed:1.02,desc:"追込型"},
- {name:"ポンコツ",color:"#b58c65",mane:"#533a2b",speed:.98,desc:"予測不能・お笑い型"},
- {name:"デスボルケーノ",color:"#572a25",mane:"#1c1010",speed:1.05,desc:"荒々しいパワー型"},
- {name:"アイドルホース",color:"#f0e5d5",mane:"#a64e70",speed:1.01,desc:"声援で伸びる人気者"}
-];
+const camera=new THREE.PerspectiveCamera(62,arena.clientWidth/arena.clientHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(arena.clientWidth,arena.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+arena.insertBefore(renderer.domElement,arena.firstChild);
 
-const jockeys=[
- {name:"新人ジョッキー",bonus:1},
- {name:"逃げの名手",bonus:1.04},
- {name:"差しの名手",bonus:1.04},
- {name:"剛腕ジョッキー",bonus:1.03},
- {name:"天才ジョッキー",bonus:1.02}
-];
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x536447,2.1));
+const sun=new THREE.DirectionalLight(0xffedce,2.7);
+sun.position.set(-65,100,55);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
 
-let save={wins:0,coins:100,hits:0,bets:0};
-try{save={...save,...JSON.parse(localStorage.getItem("hell4_save")||"{}")}}catch(e){}
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x397644),trackMat=mat(0x9b8058),railMat=mat(0xf0ead9);
+const darkMat=mat(0x27302b),standMat=mat(0x6b7772),goldMat=mat(0xc5a45b,.4);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),grass);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.3;
+ground.receiveShadow=true;
+scene.add(ground);
 
-let running=false,finished=false,last=0,elapsed=0;
-let distance=0,total=3000,stamina=100,speed=0;
-let lane=1,laneTarget=1,jumpTime=0,jumpCooldown=0;
-let boostHeld=false,boostGift=0,slowTime=0;
-let selectedHorse=0,prediction=null;
-let obstacles=[],rivals=[],particles=[],crowd=[];
-let roadScroll=0,shake=0,flash=0;
-let cameraMode="behind";
-let audienceWave=0;
-let weather="sun";
-const laneNames=["左","中央","右"];
-
-function saveData(){
- localStorage.setItem("hell4_save",JSON.stringify(save));
- $("coins").textContent=save.coins;
- $("wins").textContent=save.wins;
- $("hits").textContent=save.hits;
- $("bets").textContent=save.bets;
+const RX=83,RZ=51,TRACK_WIDTH=19;
+function pointAt(distance,lane=0){
+ const a=-Math.PI/2+(distance/1000)*Math.PI*2;
+ const x=Math.cos(a)*RX;
+ const z=Math.sin(a)*RZ;
+ const tx=-Math.sin(a)*RX;
+ const tz=Math.cos(a)*RZ;
+ const len=Math.hypot(tx,tz);
+ const nx=-tz/len,nz=tx/len;
+ return {x:x+nx*lane,z:z+nz*lane,a,tx:tx/len,tz:tz/len};
 }
-
-function log(s){
- const el=document.createElement("div");
- el.textContent="▶ "+s;
- $("log").prepend(el);
-}
-
-function fillSelects(){
- $("horseSelect").innerHTML=horses.map((h,i)=>`<option value="${i}">${h.name}</option>`).join("");
- $("jockeySelect").innerHTML=jockeys.map((j,i)=>`<option value="${i}">${j.name}</option>`).join("");
- $("horseSelect").addEventListener("change",()=>{
-  selectedHorse=+$("horseSelect").value;
-  $("horseInfo").textContent=horses[selectedHorse].desc;
-  draw();
- });
- $("cameraSelect").addEventListener("change",()=>{
-  cameraMode=$("cameraSelect").value;
-  draw();
- });
- $("horseInfo").textContent=horses[0].desc;
-}
-
-function project(z){
- const t=Math.max(0,Math.min(1,z));
- const curve=t*t;
- return {y:160+curve*460,half:55+curve*425,scale:.2+curve*1.55};
-}
-
-function polygon(points,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.moveTo(points[0][0],points[0][1]);
- for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
- ctx.closePath();
- ctx.fill();
-}
-
-function drawCloud(x,y,s){
- ctx.fillStyle="rgba(255,255,255,.86)";
- ctx.beginPath();
- ctx.arc(x,y,17*s,0,Math.PI*2);
- ctx.arc(x+18*s,y-9*s,22*s,0,Math.PI*2);
- ctx.arc(x+40*s,y,17*s,0,Math.PI*2);
- ctx.fill();
-}
-
-function drawSky(){
- const sky=ctx.createLinearGradient(0,0,0,280);
- sky.addColorStop(0,"#47b8ee");
- sky.addColorStop(.65,"#a6e6ff");
- sky.addColorStop(1,"#e2f8d7");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,W,H);
-
- ctx.fillStyle="#ffe78c";
- ctx.beginPath();
- ctx.arc(850,78,39,0,Math.PI*2);
- ctx.fill();
-
- for(let i=0;i<6;i++){
-  let x=(i*205+elapsed*7)%1200-100;
-  drawCloud(x,45+(i%3)*34,.8+(i%2)*.3);
- }
-
- polygon([[0,205],[90,135],[190,195],[310,115],[430,200],[560,130],[700,205],[820,145],[1000,200],[1000,270],[0,270]],"#80c99b");
- polygon([[0,220],[150,170],[270,230],[440,160],[600,235],[770,175],[1000,225],[1000,280],[0,280]],"#62b47d");
-}
-
-function drawCrowd(){
- polygon([[0,165],[1000,165],[1000,250],[0,250]],"#e8e4d5");
- polygon([[0,190],[1000,190],[1000,250],[0,250]],"#b9b6a7");
-
- for(let row=0;row<4;row++){
-  ctx.strokeStyle=row%2?"#f9f7eb":"#9caa9c";
-  ctx.lineWidth=4;
-  ctx.beginPath();
-  ctx.moveTo(0,178+row*17);
-  ctx.lineTo(1000,178+row*17);
-  ctx.stroke();
-
-  for(let i=0;i<110;i++){
-   let x=i*9+(row%2)*4;
-   let y=174+row*17;
-   let color=["#df654e","#f4c64d","#387ec2","#f6f0df","#8758a5","#37a47b"][(i*7+row*3)%6];
-   ctx.fillStyle=color;
-   ctx.beginPath();
-   ctx.arc(x,y+Math.sin(i*2+elapsed*3)*1.5,3.3,0,Math.PI*2);
-   ctx.fill();
-   ctx.fillRect(x-2,y+3,4,7);
-   if((i+row)%8===0){
-    ctx.strokeStyle="#d6a16e";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.lineTo(x+Math.sin(elapsed*5+i)*5,y-8);
-    ctx.stroke();
-   }
+function ribbon(){
+ const positions=[],indices=[];
+ const count=360;
+ for(let i=0;i<=count;i++){
+  const p=pointAt(i/count*1000);
+  const len=Math.hypot(p.tx,p.tz),nx=-p.tz/len,nz=p.tx/len;
+  for(const side of [-1,1]){
+   positions.push(p.x+nx*TRACK_WIDTH*.5*side,.02,p.z+nz*TRACK_WIDTH*.5*side);
+  }
+  if(i<count){
+   const k=i*2;
+   indices.push(k,k+1,k+2,k+1,k+3,k+2);
   }
  }
-
- for(let i=0;i<12;i++){
-  let x=i*95+20;
-  ctx.fillStyle="#fff";
-  ctx.fillRect(x,222,3,31);
-  ctx.fillStyle=i%2?"#ed6754":"#ffcf52";
-  ctx.beginPath();
-  ctx.moveTo(x+3,222);
-  ctx.lineTo(x+29,229);
-  ctx.lineTo(x+3,237);
-  ctx.fill();
- }
-
- ctx.fillStyle="#16834d";
- ctx.font="bold 19px Arial";
- ctx.fillText("HEAVEN RACE PARK",365,173);
+ const g=new THREE.BufferGeometry();
+ g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ g.setIndex(indices);
+ g.computeVertexNormals();
+ const mesh=new THREE.Mesh(g,trackMat);
+ mesh.receiveShadow=true;
+ scene.add(mesh);
 }
+ribbon();
 
-function drawTrees(){
- for(let i=0;i<14;i++){
-  let z=((i/14+roadScroll*.0015)%1);
-  let p=project(z);
-  for(let side of [-1,1]){
-   let x=W/2+side*(p.half+37*p.scale);
-   let y=p.y;
-   ctx.fillStyle="#79512e";
-   ctx.fillRect(x-4*p.scale,y-43*p.scale,8*p.scale,43*p.scale);
-   ctx.fillStyle=i%2?"#26834a":"#36934b";
-   ctx.beginPath();
-   ctx.arc(x,y-52*p.scale,23*p.scale,0,Math.PI*2);
-   ctx.fill();
-  }
+function makeRail(lane,height){
+ const pts=[];
+ for(let i=0;i<=360;i++){
+  const p=pointAt(i/360*1000,lane);
+  pts.push(new THREE.Vector3(p.x,height,p.z));
+ }
+ const curve=new THREE.CatmullRomCurve3(pts,true,"centripetal");
+ const rail=new THREE.Mesh(new THREE.TubeGeometry(curve,600,.12,8,true),railMat);
+ rail.castShadow=true;scene.add(rail);
+ for(let i=0;i<180;i++){
+  const p=pointAt(i/180*1000,lane);
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,1.05,8),railMat);
+  post.position.set(p.x,.52,p.z);post.castShadow=true;scene.add(post);
  }
 }
+makeRail(-TRACK_WIDTH*.58,1.05);
+makeRail(TRACK_WIDTH*.58,1.05);
 
-function drawRoad(){
- ctx.fillStyle="#48a84f";
- ctx.fillRect(0,230,W,390);
-
- polygon([[W/2-55,165],[W/2+55,165],[W/2+485,620],[W/2-485,620]],"#b99d70");
- polygon([[W/2-47,165],[W/2+47,165],[W/2+450,620],[W/2-450,620]],"#d3b98c");
-
- for(let i=0;i<18;i++){
-  let z=((i/18+roadScroll*.002)%1);
-  let p=project(z);
-  let q=project(Math.min(1,z+.028));
-  polygon([
-   [W/2-p.half,p.y],
-   [W/2+p.half,p.y],
-   [W/2+q.half,q.y],
-   [W/2-q.half,q.y]
-  ],i%2?"#c8b184":"#d9c69e");
- }
-
- for(let l=0;l<2;l++){
-  let a=W/2+(l-1)*project(0).half*.38;
-  let b=W/2+(l-1)*project(1).half*.38;
-  ctx.strokeStyle="rgba(255,255,255,.6)";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(a,165);
-  ctx.lineTo(b,620);
-  ctx.stroke();
- }
-
+function buildStadium(){
  for(let side of [-1,1]){
-  ctx.strokeStyle="#fff8e7";
-  ctx.lineWidth=6;
-  ctx.beginPath();
-  ctx.moveTo(W/2+side*50,165);
-  ctx.lineTo(W/2+side*465,620);
-  ctx.stroke();
-
-  ctx.strokeStyle="#8d7049";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(W/2+side*55,170);
-  ctx.lineTo(W/2+side*470,620);
-  ctx.stroke();
- }
-
- for(let i=0;i<24;i++){
-  let z=((i/24+roadScroll*.003)%1);
-  let p=project(z);
-  for(let side of [-1,1]){
-   let x=W/2+side*p.half;
-   ctx.fillStyle="#fff8e7";
-   ctx.fillRect(x-2,p.y-13*p.scale,4,18*p.scale);
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(120,9,12),standMat);
+  stand.position.set(0,4.5,side*76);
+  stand.castShadow=true;scene.add(stand);
+  for(let row=0;row<4;row++){
+   const step=new THREE.Mesh(new THREE.BoxGeometry(120,1,2.8),mat(row%2?0x89918a:0x606c68));
+   step.position.set(0,9+row*1.5,side*(68+row*2.5));
+   scene.add(step);
   }
  }
+ const peopleColors=[0xd8d3c5,0x355b80,0x9d4b3f,0x597d53,0xc49c54,0x393d48];
+ for(let i=0;i<260;i++){
+  const a=(i/260)*Math.PI*2;
+  const radius=104+(i%4)*2.2;
+  const x=Math.cos(a)*radius;
+  const z=Math.sin(a)*radius*.68;
+  const person=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.23,.28,.85,7),mat(peopleColors[i%peopleColors.length]));
+  body.position.y=1.05;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),mat(0xc79b79));
+  head.position.y=1.62;
+  person.add(body,head);
+  person.position.set(x,0,z);
+  person.lookAt(0,1,0);
+  scene.add(person);
+ }
+ const board=new THREE.Mesh(new THREE.BoxGeometry(32,7,1),darkMat);
+ board.position.set(0,17,-77);scene.add(board);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(29,1,.2),goldMat);
+ sign.position.set(0,19,-76.4);scene.add(sign);
+}
+buildStadium();
 
- for(let i=0;i<25;i++){
-  let z=((i/25+roadScroll*.004)%1);
-  let p=project(z);
-  ctx.strokeStyle="rgba(255,255,255,.23)";
-  ctx.lineWidth=1+p.scale;
-  ctx.beginPath();
-  ctx.moveTo(W/2-p.half*.85,p.y);
-  ctx.lineTo(W/2+p.half*.85,p.y);
-  ctx.stroke();
+const obstacles=[];
+function buildHurdle(distance){
+ const p=pointAt(distance);
+ const group=new THREE.Group();
+ const postMat=mat(0xe8e0cf),stripeMat=mat(0x963e32);
+ for(let side of [-1,1]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.35,1.65,.4),postMat);
+  post.position.set(side*2.3,.82,0);group.add(post);
+ }
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(5.1,.32,.5),stripeMat);
+ bar.position.y=1.35;group.add(bar);
+ const lower=new THREE.Mesh(new THREE.BoxGeometry(4.8,.22,.4),postMat);
+ lower.position.y=.65;group.add(lower);
+ group.position.set(p.x,0,p.z);
+ group.rotation.y=Math.atan2(p.tx,p.tz);
+ scene.add(group);
+ obstacles.push({distance,group,hit:false});
+}
+[260,570,890,1240,1570,1900,2250,2580,2840].forEach(buildHurdle);
+
+let horseTemplate=null,horseClips=[],racers=[],player=null;
+let loading=false,modelReady=false;
+let running=false,finished=false,countdown=false;
+let distance=0,totalDistance=3000,speed=0,stamina=100,lane=0;
+let boostTime=0,slowTime=0,jumpTime=0,jumpCooldown=0;
+let lastTime=0,clock=0,viewMode="follow";
+let controls={left:false,right:false,accelerate:false,brake:false,jump:false};
+let wins=0;
+
+function log(text){
+ const el=$("log");
+ el.innerHTML="<div>▶ "+text+"</div>"+el.innerHTML;
+}
+function addRider(root,color=0xc34a38){
+ const shirt=mat(color),pants=mat(0x20252b),skin=mat(0xb98262),helmet=mat(0xd7bd73,.35);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),shirt);
+ torso.position.set(0,2.12,-.1);torso.rotation.x=-.42;root.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin);
+ head.position.set(0,2.58,.04);root.add(head);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),helmet);
+ cap.scale.y=.58;cap.position.set(0,2.75,.04);root.add(cap);
+ for(let s of [-1,1]){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.8,8),pants);
+  leg.position.set(s*.32,1.58,-.05);leg.rotation.z=s*.25;root.add(leg);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.7,8),shirt);
+  arm.position.set(s*.25,2.05,.35);arm.rotation.x=-.8;arm.rotation.z=s*.4;root.add(arm);
  }
 }
-
-function drawHorse(x,y,scale,color,mane,phase,isPlayer=false,jump=0){
- ctx.save();
- ctx.translate(x,y-jump);
- ctx.scale(scale,scale);
-
- const gallop=Math.sin(phase);
- const bodyBounce=Math.sin(phase*2)*2;
- const legA=Math.sin(phase)*25;
- const legB=Math.sin(phase+Math.PI)*25;
-
- ctx.fillStyle="rgba(0,0,0,.25)";
- ctx.beginPath();
- ctx.ellipse(0,8+jump/scale,48,10,0,0,Math.PI*2);
- ctx.fill();
-
- // 尻尾
- ctx.strokeStyle=mane;
- ctx.lineWidth=8;
- ctx.lineCap="round";
- ctx.beginPath();
- ctx.moveTo(-34,-23);
- ctx.quadraticCurveTo(-53,-31+gallop*12,-65,-17+gallop*16);
- ctx.stroke();
-
- // 後ろ脚・前脚
- const legs=[
-  {x:-23,s:legA},{x:-12,s:legB},{x:19,s:legB},{x:29,s:legA}
- ];
- for(let i=0;i<legs.length;i++){
-  let leg=legs[i];
-  ctx.strokeStyle=i%2?"#594638":color;
-  ctx.lineWidth=9;
-  ctx.beginPath();
-  ctx.moveTo(leg.x,-17+bodyBounce);
-  ctx.lineTo(leg.x+leg.s*.45,7+bodyBounce);
-  ctx.lineTo(leg.x+leg.s,32+bodyBounce);
-  ctx.stroke();
-
-  ctx.strokeStyle="#30251c";
-  ctx.lineWidth=5;
-  ctx.beginPath();
-  ctx.moveTo(leg.x+leg.s-4,33+bodyBounce);
-  ctx.lineTo(leg.x+leg.s+6,33+bodyBounce);
-  ctx.stroke();
- }
-
- // 胴体
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.ellipse(-2,-22+bodyBounce,40,20,-.05,0,Math.PI*2);
- ctx.fill();
-
- // 胴体の陰影
- ctx.fillStyle="rgba(0,0,0,.12)";
- ctx.beginPath();
- ctx.ellipse(-3,-11+bodyBounce,29,7,0,0,Math.PI);
- ctx.fill();
-
- // 首
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.moveTo(17,-31);
- ctx.quadraticCurveTo(28,-49,35,-69);
- ctx.quadraticCurveTo(44,-77,54,-64);
- ctx.quadraticCurveTo(50,-43,35,-28);
- ctx.closePath();
- ctx.fill();
-
- // 頭・鼻
- ctx.beginPath();
- ctx.ellipse(49,-66,16,10,-.2,0,Math.PI*2);
- ctx.fill();
-
- // たてがみ
- ctx.strokeStyle=mane;
- ctx.lineWidth=9;
- ctx.beginPath();
- ctx.moveTo(39,-73);
- ctx.quadraticCurveTo(22,-68+gallop*3,23,-42);
- ctx.stroke();
-
- ctx.strokeStyle=mane;
- ctx.lineWidth=5;
- ctx.beginPath();
- ctx.moveTo(29,-60);
- ctx.quadraticCurveTo(12,-54+gallop*5,14,-39);
- ctx.stroke();
-
- // 耳
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.moveTo(38,-72);
- ctx.lineTo(34,-88);
- ctx.lineTo(46,-76);
- ctx.fill();
-
- // 目
- ctx.fillStyle="#231811";
- ctx.beginPath();
- ctx.arc(54,-68,2.5,0,Math.PI*2);
- ctx.fill();
-
- // 鞍
- ctx.fillStyle=isPlayer?"#d6a43d":"#315f82";
- ctx.beginPath();
- ctx.ellipse(-3,-39,19,7,0,0,Math.PI*2);
- ctx.fill();
-
- // 騎手の体
- ctx.strokeStyle="#382c25";
- ctx.lineWidth=6;
- ctx.beginPath();
- ctx.moveTo(0,-42);
- ctx.lineTo(9,-58+gallop*2);
- ctx.lineTo(18,-44);
- ctx.stroke();
-
- ctx.fillStyle=isPlayer?"#e7b83f":"#3576a6";
- ctx.beginPath();
- ctx.moveTo(-7,-51);
- ctx.lineTo(0,-68);
- ctx.lineTo(17,-65);
- ctx.lineTo(20,-47);
- ctx.lineTo(4,-43);
- ctx.fill();
-
- // 騎手の顔
- ctx.fillStyle="#d6a17b";
- ctx.beginPath();
- ctx.arc(6,-74,7,0,Math.PI*2);
- ctx.fill();
-
- // ヘルメット
- ctx.fillStyle=isPlayer?"#dca82e":"#294b70";
- ctx.beginPath();
- ctx.arc(6,-77,8,Math.PI,Math.PI*2);
- ctx.fill();
- ctx.fillRect(5,-78,14,4);
-
- if(isPlayer){
-  ctx.strokeStyle="#ffe18b";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.ellipse(0,-23,48,31,0,0,Math.PI*2);
-  ctx.stroke();
- }
-
- ctx.restore();
+function makeRacer(isPlayer,index){
+ const root=new THREE.Group();
+ const model=SkeletonUtils.clone(horseTemplate);
+ const box=new THREE.Box3().setFromObject(model);
+ const size=new THREE.Vector3();box.getSize(size);
+ const scale=2.35/Math.max(size.y,.01);
+ model.scale.setScalar(scale);
+ const scaledBox=new THREE.Box3().setFromObject(model);
+ model.position.y-=scaledBox.min.y;
+ root.add(model);
+ addRider(root,[0xc34a38,0x326b9c,0x4a8b56,0x8a5d9d][index%4]);
+ scene.add(root);
+ const mixer=new THREE.AnimationMixer(model);
+ let gallop=horseClips.find(c=>/gallop/i.test(c.name))||horseClips.find(c=>/trot/i.test(c.name))||horseClips[0];
+ if(gallop)mixer.clipAction(gallop).play();
+ return {root,model,mixer,isPlayer,index,progress:0,lane:isPlayer?0:(index-2)*2.5,pace:17+index*.45};
 }
-
-function drawObstacle(o){
- const p=project(o.z);
- const x=W/2+(o.lane-1)*p.half*.57;
- const y=p.y;
- const s=p.scale;
-
- ctx.save();
- ctx.translate(x,y);
-
- if(o.type==="fence"){
-  ctx.fillStyle="#79502d";
-  ctx.fillRect(-34*s,-35*s,7*s,44*s);
-  ctx.fillRect(27*s,-35*s,7*s,44*s);
-  ctx.fillStyle="#fff0d2";
-  ctx.fillRect(-37*s,-31*s,74*s,9*s);
-  ctx.fillRect(-37*s,-10*s,74*s,9*s);
-  ctx.fillStyle="#d84f3c";
-  ctx.fillRect(-35*s,-31*s,16*s,9*s);
-  ctx.fillRect(6*s,-10*s,16*s,9*s);
- }else if(o.type==="log"){
-  ctx.fillStyle="#684322";
-  ctx.beginPath();
-  ctx.ellipse(0,-8*s,39*s,13*s,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle="#ae8150";
-  ctx.beginPath();
-  ctx.ellipse(0,-13*s,39*s,11*s,0,0,Math.PI*2);
-  ctx.fill();
- }else{
-  ctx.fillStyle="#168bb9";
-  ctx.beginPath();
-  ctx.ellipse(0,0,48*s,16*s,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.strokeStyle="#c9f7ff";
-  ctx.lineWidth=3*s;
-  ctx.beginPath();
-  ctx.moveTo(-30*s,-2*s);
-  ctx.quadraticCurveTo(-10*s,-13*s,8*s,-2*s);
-  ctx.quadraticCurveTo(25*s,7*s,35*s,-2*s);
-  ctx.stroke();
- }
- ctx.restore();
-}
-
-function drawRivals(){
- for(const r of rivals){
-  const gap=r.progress-distance;
-  if(gap<30||gap>700)continue;
-  const z=1-gap/700;
-  const p=project(z);
-  const x=W/2+(r.lane-1)*p.half*.57;
-  drawHorse(x,p.y-10*p.scale,p.scale*.78,r.color,r.mane,elapsed*12+r.phase,false,0);
- }
-}
-
-function drawPlayer(){
- let x=W/2+(lane-1)*180;
- let y=555;
- let jump=jumpTime>0?Math.sin((jumpTime/.8)*Math.PI)*105:0;
-
- if(cameraMode==="low")y=568;
- if(cameraMode==="wide")y=535;
-
- const h=horses[selectedHorse];
- drawHorse(x,y,1.8,h.color,h.mane,elapsed*15,true,jump);
-}
-
-function drawEffects(){
- for(const p of particles){
-  ctx.globalAlpha=Math.max(0,p.life);
-  ctx.fillStyle=p.color;
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-  ctx.fill();
- }
- ctx.globalAlpha=1;
-
- if(flash>0){
-  ctx.fillStyle="rgba(255,70,40,.2)";
-  ctx.fillRect(0,0,W,H);
- }
-
- if(running&&speed>35){
-  ctx.strokeStyle="rgba(255,255,255,.27)";
-  for(let i=0;i<16;i++){
-   let x=(i*73+elapsed*speed*4)%W;
-   ctx.lineWidth=1+(i%3);
-   ctx.beginPath();
-   ctx.moveTo(x,340);
-   ctx.lineTo(x-25,480);
-   ctx.stroke();
-  }
- }
-}
-
-function draw(){
- ctx.save();
- if(shake>0){
-  ctx.translate((Math.random()-.5)*12,(Math.random()-.5)*8);
- }
-
- drawSky();
- drawCrowd();
- drawTrees();
- drawRoad();
-
- obstacles
-  .filter(o=>!o.passed&&o.z>=0&&o.z<=1)
-  .sort((a,b)=>a.z-b.z)
-  .forEach(drawObstacle);
-
- drawRivals();
- drawPlayer();
- drawEffects();
-
- const ground=ctx.createLinearGradient(0,470,0,620);
- ground.addColorStop(0,"rgba(25,90,40,0)");
- ground.addColorStop(1,"rgba(10,68,28,.32)");
- ctx.fillStyle=ground;
- ctx.fillRect(0,470,W,150);
-
- ctx.restore();
-}
-
-function makeObstacles(){
- obstacles=[];
- let d=150;
- while(d<total+500){
-  obstacles.push({
-   distance:d,
-   lane:Math.floor(Math.random()*3),
-   type:["fence","log","water"][Math.floor(Math.random()*3)],
-   passed:false,
-   z:0
+function loadHorse(){
+ if(loading)return;
+ loading=true;
+ const loader=new GLTFLoader();
+ loader.load("./race-horse.glb",gltf=>{
+  horseTemplate=gltf.scene;
+  horseClips=gltf.animations||[];
+  horseTemplate.traverse(o=>{
+   if(o.isMesh){o.castShadow=true;o.receiveShadow=true}
   });
-  d+=170+Math.random()*125;
- }
-}
-
-function makeRivals(){
- rivals=[
-  {name:"ブラックファング",progress:0,speed:96,color:"#171b22",mane:"#08090c",lane:0,phase:1},
-  {name:"レッドブレイズ",progress:0,speed:94,color:"#963e2c",mane:"#321512",lane:2,phase:2},
-  {name:"シルバーアロー",progress:0,speed:98,color:"#b9bec4",mane:"#626a73",lane:1,phase:3}
- ];
-}
-
-function startRace(){
- if(running)return;
- if(finished)resetRace();
-
- distance=0;
- total=3000;
- stamina=100;
- speed=0;
- lane=1;
- laneTarget=1;
- jumpTime=0;
- jumpCooldown=0;
- boostGift=0;
- slowTime=0;
- prediction=null;
- elapsed=0;
- roadScroll=0;
- particles=[];
-
- makeObstacles();
- makeRivals();
-
- running=true;
- finished=false;
- last=0;
-
- $("result").textContent="";
- $("start").textContent="レース中…";
- $("raceMessage").innerHTML="GATE OPEN!<small>飛び出せ！</small>";
-
- log("ゲートオープン！3000m・3周の障害物競馬！");
- requestAnimationFrame(loop);
-}
-
-function resetRace(){
- running=false;
- finished=false;
- distance=0;
- speed=0;
- stamina=100;
- lane=1;
- laneTarget=1;
- jumpTime=0;
- jumpCooldown=0;
- obstacles=[];
- rivals=[];
- particles=[];
- boostHeld=false;
- $("start").textContent="レース開始";
- $("raceMessage").innerHTML="READY!<small>レース開始を押そう！</small>";
- $("result").textContent="";
- updateHUD();
- draw();
-}
-
-function moveLane(dir){
- if(!running)return;
- laneTarget=Math.max(0,Math.min(2,laneTarget+dir));
-}
-
-function doJump(){
- if(!running||jumpCooldown>0)return;
- jumpTime=.8;
- jumpCooldown=1.05;
- log("ジャンプ！");
-}
-
-function bindButton(id,fn){
- const el=$(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  fn(true);
-  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  modelReady=true;
+  $("loading").textContent="競走馬の読み込み完了";
+  $("startBtn").disabled=false;
+  $("message").textContent="準備完了。🚥 STARTを押して発走！";
+  log("3D競走馬を読み込みました。");
+  createRacers();
+ },undefined,error=>{
+  console.error(error);
+  $("loading").textContent="馬モデルの読み込みに失敗。race-horse.glbの配置を確認してください。";
+  $("message").textContent="馬モデルを読み込めません";
+  log("race-horse.glbの読み込みエラー。");
  });
- el.addEventListener("pointerup",e=>{
-  e.preventDefault();
-  fn(false);
+}
+function createRacers(){
+ racers.forEach(r=>scene.remove(r.root));
+ racers=[];
+ for(let i=0;i<4;i++)racers.push(makeRacer(i===0,i));
+ player=racers[0];
+ placeRacers();
+}
+function placeRacers(){
+ racers.forEach((r,i)=>{
+  const p=pointAt(r.progress,r.lane);
+  r.root.position.set(p.x,0,p.z);
+  r.root.rotation.y=Math.atan2(p.tx,p.tz);
  });
- el.addEventListener("pointercancel",()=>fn(false));
- el.addEventListener("lostpointercapture",()=>fn(false));
 }
-
-bindButton("left",v=>{if(v)moveLane(-1)});
-bindButton("right",v=>{if(v)moveLane(1)});
-bindButton("jump",v=>{if(v)doJump()});
-bindButton("boost",v=>boostHeld=v);
-
-document.addEventListener("keydown",e=>{
- if(["ArrowLeft","ArrowRight","ArrowUp"," ","Shift","a","A","d","D","w","W"].includes(e.key))e.preventDefault();
- if(e.repeat)return;
-
- if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")moveLane(-1);
- if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")moveLane(1);
- if(e.key===" "||e.key==="ArrowUp"||e.key==="w"||e.key==="W")doJump();
- if(e.key==="Shift")boostHeld=true;
-});
-
-document.addEventListener("keyup",e=>{
- if(e.key==="Shift")boostHeld=false;
-});
-window.addEventListener("blur",()=>boostHeld=false);
-
-function burst(x,y,color){
- for(let i=0;i<18;i++){
-  particles.push({
-   x,y,
-   vx:(Math.random()-.5)*240,
-   vy:(Math.random()-.8)*180,
-   life:1,
-   size:2+Math.random()*5,
-   color
-  });
- }
+function animateRacers(dt){
+ racers.forEach(r=>{
+  if(r.mixer)r.mixer.update(dt);
+ });
 }
-
-function loop(t){
- if(!running)return;
- if(!last)last=t;
-
- const dt=Math.min((t-last)/1000,.05);
- last=t;
- elapsed+=dt;
- audienceWave+=dt;
- roadScroll+=dt*speed;
-
- const horse=horses[selectedHorse];
- const jockey=jockeys[+$("jockeySelect").value];
- const base=96*horse.speed*jockey.bonus;
-
- if(boostHeld&&stamina>0){
-  speed=base*1.45;
-  stamina=Math.max(0,stamina-27*dt);
+function updatePlayer(dt){
+ if(!running||!player)return;
+ if(controls.accelerate){
+  speed=Math.min(21,speed+11*dt);
+  stamina=Math.max(0,stamina-2.2*dt);
  }else{
-  speed=base*(stamina<15?.88:1);
-  stamina=Math.min(100,stamina+8*dt);
+  speed=Math.max(0,speed-5.5*dt);
+  stamina=Math.min(100,stamina+1.3*dt);
  }
-
- if(boostGift>0){
-  speed*=1.2;
-  boostGift=Math.max(0,boostGift-dt);
+ if(controls.brake)speed=Math.max(0,speed-20*dt);
+ if(stamina<=0)speed=Math.min(speed,8);
+ if(boostTime>0){speed=Math.min(24,speed+2.8*dt);boostTime-=dt}
+ if(slowTime>0){speed=Math.max(0,speed-5*dt);slowTime-=dt}
+ if(controls.left)lane=Math.max(-7.2,lane-7*dt);
+ if(controls.right)lane=Math.min(7.2,lane+7*dt);
+ if(controls.jump&&jumpCooldown<=0){
+  jumpTime=.8;jumpCooldown=1.1;controls.jump=false;
+  log("ジャンプ！");
  }
-
- if(slowTime>0){
-  speed*=.7;
-  slowTime=Math.max(0,slowTime-dt);
- }
-
- lane+=(laneTarget-lane)*Math.min(1,dt*8);
-
- if(jumpTime>0)jumpTime=Math.max(0,jumpTime-dt);
- if(jumpCooldown>0)jumpCooldown=Math.max(0,jumpCooldown-dt);
-
+ if(jumpTime>0)jumpTime-=dt;
+ if(jumpCooldown>0)jumpCooldown-=dt;
  distance+=speed*dt;
-
+ player.progress=distance;
+ const p=pointAt(distance,lane);
+ player.root.position.set(p.x,0,p.z);
+ player.root.position.y=jumpTime>0?Math.sin((.8-jumpTime)/.8*Math.PI)*1.8:0;
+ player.root.rotation.y=Math.atan2(p.tx,p.tz);
+ player.root.rotation.z=(controls.left?.08:0)-(controls.right?.08:0);
+ stamina=Math.max(0,Math.min(100,stamina));
+ checkObstacles();
+}
+function updateNPC(dt){
+ racers.slice(1).forEach((r,i)=>{
+  r.progress+=r.pace*dt;
+  if(r.progress>totalDistance+300)r.progress=totalDistance+300;
+  const p=pointAt(r.progress,r.lane);
+  r.root.position.set(p.x,0,p.z);
+  r.root.rotation.y=Math.atan2(p.tx,p.tz);
+ });
+}
+function checkObstacles(){
  for(const o of obstacles){
-  if(o.passed)continue;
-
-  const gap=o.distance-distance;
-  o.z=1-gap/700;
-
-  if(gap<=0){
-   o.passed=true;
-
-   if(Math.round(lane)===o.lane){
-    if(jumpTime>0){
-     log("ジャンプ成功！障害物を突破！");
-     burst(W/2+(lane-1)*180,490,"#f5d27c");
-    }else{
-     slowTime=1.5;
-     stamina=Math.max(0,stamina-15);
-     shake=.35;
-     flash=.35;
-     log("障害物に激突！減速！");
-    }
+  if(!o.hit&&distance>=o.distance&&distance<o.distance+5){
+   o.hit=true;
+   if(jumpTime<=0){
+    speed*=.38;slowTime=1.5;
+    log("障害物に接触！速度が落ちた！");
+    $("message").textContent="障害物に接触！次はジャンプ！";
    }else{
-    log("レーン変更で障害物を回避！");
+    log("障害物を飛び越えた！");
    }
   }
  }
-
- for(const r of rivals){
-  if(Math.random()<.004)r.lane=Math.floor(Math.random()*3);
-
-  const upcoming=obstacles.find(o=>
-   !o.passed&&o.distance>r.progress&&
-   o.distance-r.progress<100&&o.lane===r.lane
-  );
-
-  if(upcoming)r.lane=(r.lane+1)%3;
-  r.progress+=r.speed*dt;
- }
-
- particles.forEach(p=>{
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
-  p.life-=dt*1.8;
- });
- particles=particles.filter(p=>p.life>0);
-
- if(shake>0)shake=Math.max(0,shake-dt);
- if(flash>0)flash=Math.max(0,flash-dt);
-
- if(distance>=total){
-  distance=total;
-  finishRace();
- }
-
- updateHUD();
- draw();
-
- if(running)requestAnimationFrame(loop);
 }
-
+function updateCamera(){
+ if(!player)return;
+ const g=player.root;
+ const forward=new THREE.Vector3(0,0,1).applyQuaternion(g.quaternion);
+ const desired=g.position.clone().add(new THREE.Vector3(0,4.4,0)).add(forward.clone().multiplyScalar(-10));
+ camera.position.lerp(desired,.12);
+ const look=g.position.clone().add(forward.multiplyScalar(17)).add(new THREE.Vector3(0,2,0));
+ camera.lookAt(look);
+}
 function updateHUD(){
  $("distance").textContent=Math.floor(distance)+"m";
- $("remaining").textContent=Math.max(0,Math.ceil(total-distance))+"m";
- $("lap").textContent=Math.min(3,Math.floor(distance/1000))+"/3";
- $("speed").textContent=Math.floor(speed);
- $("staminaText").textContent=Math.floor(stamina)+"%";
- $("staminaBar").style.width=stamina+"%";
- $("laneText").textContent=laneNames[Math.round(lane)];
-
- const next=obstacles
-  .filter(o=>!o.passed&&o.distance>distance)
-  .sort((a,b)=>a.distance-b.distance)[0];
-
- $("obstacleText").textContent=next?
-  Math.ceil(next.distance-distance)+"m":"なし";
-
- const rank=1+rivals.filter(r=>r.progress>distance).length;
- $("rank").textContent=rank+"位";
+ $("remain").textContent=Math.max(0,Math.ceil(totalDistance-distance))+"m";
+ $("speed").textContent=Math.round(speed*3.6)+" km/h";
+ $("lap").textContent=Math.min(3,Math.floor(distance/1000)+1)+" / 3";
+ $("stamina").textContent=Math.round(stamina)+"%";
+ const order=[...racers].sort((a,b)=>b.progress-a.progress);
+ $("rank").textContent=(order.findIndex(r=>r.isPlayer)+1)+"位";
+ const next=obstacles.find(o=>o.distance>distance);
+ $("obstacle").textContent=next?Math.round(next.distance-distance)+"m":"CLEAR";
+ $("target").textContent=totalDistance+"m";
 }
-
 function finishRace(){
- running=false;
- finished=true;
-
- const rank=1+rivals.filter(r=>r.progress>distance).length;
-
- $("start").textContent="もう一度レース";
- $("raceMessage").innerHTML="FINISH!<small>"+rank+"位でゴール！</small>";
-
- $("result").textContent=rank===1?
-  "🏆 1着！完全勝利！":
-  rank+"着。次こそ勝利を！";
-
- if(rank===1){
-  save.wins++;
-  log("1着！累計"+save.wins+"勝！");
- }else{
-  log(rank+"着でゴール！");
- }
-
- if(prediction!==null){
-  save.bets++;
-  if(prediction===rank){
-   save.hits++;
-   save.coins+=10;
-   log("順位予想的中！10コイン獲得！");
-  }else{
-   log("予想は不的中。次回に挑戦！");
-  }
- }
-
- saveData();
- updateHUD();
- draw();
+ running=false;finished=true;
+ const order=[...racers].sort((a,b)=>b.progress-a.progress);
+ const rank=order.findIndex(r=>r.isPlayer)+1;
+ $("message").textContent=rank===1?"🏆 1着！地獄の4冠王！":rank+"着でゴール";
+ log(rank===1?"優勝！見事な走り！":rank+"着でゴール！");
+ if(rank===1)wins++;
+ $("startScreen").style.display="flex";
+ $("countText").textContent=rank===1?"🏆 WINNER!":rank+"位 FINISH";
+ $("startBtn").disabled=false;
+ $("startBtn").textContent="もう一度挑戦";
+ $("loading").textContent="累計勝利 "+wins+"勝";
 }
+function resetRace(){
+ running=false;finished=false;distance=0;speed=0;stamina=100;lane=0;
+ totalDistance=3000;boostTime=0;slowTime=0;jumpTime=0;jumpCooldown=0;
+ obstacles.forEach(o=>o.hit=false);
+ racers.forEach(r=>r.progress=0);
+ placeRacers();updateHUD();
+}
+async function startSequence(){
+ if(!modelReady||countdown)return;
+ if(finished)resetRace();
+ countdown=true;
+ $("startBtn").disabled=true;
+ $("countText").textContent="RED";
+ $("redLight").classList.add("on");
+ $("yellowLight").classList.remove("on");
+ $("greenLight").classList.remove("on");
+ $("loading").textContent="発走準備...";
+ await new Promise(r=>setTimeout(r,1000));
+ $("countText").textContent="YELLOW";
+ $("yellowLight").classList.add("on");
+ await new Promise(r=>setTimeout(r,1000));
+ $("countText").textContent="GREEN!";
+ $("greenLight").classList.add("on");
+ $("redLight").classList.remove("on");
+ $("yellowLight").classList.remove("on");
+ $("loading").textContent="GATE OPEN!";
+ log("🚥 GREEN！ゲートオープン！");
+ await new Promise(r=>setTimeout(r,650));
+ $("startScreen").style.display="none";
+ $("message").textContent="アクセルを押して走れ！";
+ running=true;countdown=false;lastTime=0;
+}
+function frame(t){
+ requestAnimationFrame(frame);
+ const dt=lastTime?Math.min((t-lastTime)/1000,.04):0;
+ lastTime=t;clock=t/1000;
+ animateRacers(dt);
+ if(running){
+  updatePlayer(dt);
+  updateNPC(dt);
+  if(distance>=totalDistance){distance=totalDistance;finishRace()}
+  updateHUD();
+ }
+ if(player)updateCamera();
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
 
-const giftItems=[
- ["💗","応援ブースト","boost"],
- ["⚡","超加速","turbo"],
- ["🔋","スタミナ回復","stamina"],
- ["🥕","ゴール延長","extend"],
- ["🚧","障害物追加","obstacle"],
- ["🌪️","砂煙妨害","slow"],
- ["🌧️","地獄の雨","rain"],
- ["🪨","丸太追加","log"],
- ["💦","水場追加","water"],
- ["📣","大声援","cheer"],
- ["🔥","闘魂","fire"],
- ["🐢","ライバル減速","rivalSlow"],
- ["🐎","ライバル加速","rivalBoost"],
- ["🎯","コース変更","laneEvent"],
- ["👑","王者の祝福","crown"]
+function bindHold(id,key){
+ const el=$(id);
+ const down=e=>{e.preventDefault();controls[key]=true;el.classList.add("active")};
+ const up=e=>{e.preventDefault();controls[key]=false;el.classList.remove("active")};
+ el.addEventListener("pointerdown",down);
+ el.addEventListener("pointerup",up);
+ el.addEventListener("pointerleave",up);
+ el.addEventListener("pointercancel",up);
+}
+bindHold("left","left");
+bindHold("right","right");
+bindHold("accelerate","accelerate");
+bindHold("brake","brake");
+$("jump").addEventListener("pointerdown",e=>{e.preventDefault();controls.jump=true;$("jump").classList.add("active")});
+$("jump").addEventListener("pointerup",()=>{$("jump").classList.remove("active")});
+$("jump").addEventListener("pointercancel",()=>{$("jump").classList.remove("active")});
+
+window.addEventListener("keydown",e=>{
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")controls.accelerate=true;
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")controls.brake=true;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")controls.left=true;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")controls.right=true;
+ if(e.code==="Space")controls.jump=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")controls.accelerate=false;
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")controls.brake=false;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")controls.left=false;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")controls.right=false;
+});
+
+$("startBtn").addEventListener("click",startSequence);
+
+const giftList=[
+ ["💗 ハート","応援ブースト",()=>boostTime=3],
+ ["👏 拍手","応援ブースト",()=>boostTime=4],
+ ["🧲 蹄鉄","応援ブースト",()=>boostTime=5],
+ ["🌬️ 追い風","応援ブースト",()=>boostTime=7],
+ ["📣 応援団","応援ブースト",()=>boostTime=8],
+ ["🥕 にんじん","距離＋50m",()=>totalDistance=Math.min(5000,totalDistance+50)],
+ ["🌫️ 砂煙","減速",()=>slowTime=3],
+ ["↪️ 大回り","距離＋100m",()=>totalDistance=Math.min(5000,totalDistance+100)],
+ ["🟤 ぬかるみ","減速＋距離",()=>{slowTime=4;totalDistance=Math.min(5000,totalDistance+100)}],
+ ["🚧 障害物","距離＋150m",()=>totalDistance=Math.min(5000,totalDistance+150)],
+ ["😈 遠回り","距離＋200m",()=>totalDistance=Math.min(5000,totalDistance+200)],
+ ["🌧️ 地獄の雨","減速＋距離",()=>{slowTime=5;totalDistance=Math.min(5000,totalDistance+250)}],
+ ["🔥 魔境コース","距離＋300m",()=>totalDistance=Math.min(5000,totalDistance+300)],
+ ["⚡ 雷ブースト","応援ブースト",()=>boostTime=12],
+ ["👑 4冠召喚","距離＋500m",()=>totalDistance=Math.min(5000,totalDistance+500)]
 ];
+$("gifts").innerHTML=giftList.map((g,i)=>`<button class="gift" data-gift="${i}">${g[0]}<small>${g[1]}</small></button>`).join("");
+document.querySelectorAll("[data-gift]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  if(!running){log("ギフト効果はレース中に使えます");return}
+  const g=giftList[Number(btn.dataset.gift)];
+  g[2]();updateHUD();log(g[0]+" 発動！");
+ });
+});
 
-function useGift(type){
- if(!running){
-  log("ギフトイベントはレース中に使用できます。");
-  return;
- }
+new ResizeObserver(()=>{
+ const w=arena.clientWidth,h=arena.clientHeight;
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+}).observe(arena);
 
- if(type==="boost"){
-  boostGift=5;
-  log("応援ブースト！5秒間スピードアップ！");
- }
- if(type==="turbo"){
-  boostGift=9;
-  stamina=Math.max(0,stamina-8);
-  log("超加速発動！");
- }
- if(type==="stamina"){
-  stamina=Math.min(100,stamina+35);
-  log("スタミナ回復！");
- }
- if(type==="extend"){
-  total=Math.min(6000,total+150);
-  log("ニンジン効果！ゴールが150m遠くなった！");
- }
- if(type==="obstacle"){
-  obstacles.push({distance:distance+190,lane:Math.floor(Math.random()*3),type:"fence",passed:false,z:0});
-  log("視聴者が障害物を追加！");
- }
- if(type==="slow"){
-  slowTime=3;
-  log("砂煙妨害！視界とスピードに影響！");
- }
- if(type==="rain"){
-  slowTime=2.5;
-  weather="rain";
-  log("地獄の雨！コースが滑る！");
- }
- if(type==="log"){
-  obstacles.push({distance:distance+210,lane:Math.floor(Math.random()*3),type:"log",passed:false,z:0});
-  log("丸太がコースに出現！");
- }
- if(type==="water"){
-  obstacles.push({distance:distance+210,lane:Math.floor(Math.random()*3),type:"water",passed:false,z:0});
-  log("水場が出現！");
- }
- if(type==="cheer"){
-  boostGift=3;
-  burst(500,450,"#ffdb57");
-  log("観客席から大声援！");
- }
- if(type==="fire"){
-  boostGift=4;
-  stamina=Math.max(0,stamina-5);
-  log("闘魂点火！一気に加速！");
- }
- if(type==="rivalSlow"){
-  rivals.forEach(r=>r.speed=Math.max(65,r.speed-15));
-  log("ライバルに妨害発生！");
- }
- if(type==="rivalBoost"){
-  rivals.forEach(r=>r.speed+=15);
-  log("ライバルが加速！");
- }
- if(type==="laneEvent"){
-  laneTarget=Math.floor(Math.random()*3);
-  log("コースイベント！進路が変わった！");
- }
- if(type==="crown"){
-  boostGift=7;
-  stamina=Math.min(100,stamina+20);
-  log("👑 王者の祝福！加速とスタミナ回復！");
- }
-}
-
-function buildGifts(){
- $("gifts").innerHTML=giftItems.map(a=>
-  `<button class="gift" onclick="useGift('${a[2]}')">
-   <span>${a[0]}</span><strong>${a[1]}</strong><small>イベント</small>
-  </button>`
- ).join("");
-}
-
-function buildAudience(){
- const names=["視聴者A","視聴者B","視聴者C","視聴者D","視聴者E","視聴者F","視聴者G","視聴者H","視聴者I","視聴者J"];
- const faces=["🙋","🙌","🧢","🎌","👏","📣","🙋‍♀️","🙌","🎉","👏"];
-
- $("audience").innerHTML=names.map((n,i)=>
-  `<div class="viewer"><span>${faces[i]}</span><strong>${n}</strong></div>`
- ).join("");
-}
-
-function setPrediction(n){
- if(!running){
-  log("予想はレース開始後に選択できます。");
-  return;
- }
- prediction=n;
- log(n+"着を予想！");
-}
-
-$("predictions").innerHTML=[1,2,3,4].map(n=>
- `<button onclick="setPrediction(${n})">${n}着予想</button>`
-).join("");
-
-$("start").addEventListener("click",startRace);
-$("reset").addEventListener("click",resetRace);
-
-fillSelects();
-buildGifts();
-buildAudience();
-saveData();
-updateHUD();
-draw();
+camera.position.set(0,12,30);
+camera.lookAt(0,0,0);
+loadHorse();
 </script>
 </body>
 </html>
