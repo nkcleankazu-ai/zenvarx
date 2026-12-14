@@ -139,6 +139,7 @@ main{padding:6px}
 <button class="horseCard" data-horse="2"><div class="horseThumb" id="horseThumb2"></div><strong>Shetland Pony</strong><small>シェットランドポニー</small></button>
 <button class="horseCard" data-horse="3"><div class="horseThumb" id="horseThumb3"></div><strong>War Horse</strong><small>ウォーホース</small></button>
 <button class="horseCard" data-horse="4"><div class="horseThumb" id="horseThumb4"></div><strong>Western Horse</strong><small>ウエスタンホース</small></button>
+<button class="horseCard" data-horse="5"><div class="horseThumb" id="horseThumb5"></div><strong>Donkey</strong><small>ロバ｜長い耳の専用アレンジ</small></button>
 </div>
 </div>
 <div class="choiceField">
@@ -312,7 +313,7 @@ person.lookAt(0,1,0);
 scene.add(person);
 }
 for(let i=0;i<90;i++){
-const p=pointAt(i/90*1000,TRACK_WIDTH*.83);
+ const p=pointAt(i/90*1000,TRACK_WIDTH*.83);
 const marker=new THREE.Mesh(new THREE.BoxGeometry(.5,2.1,.5),mat(0xf4eee0));
 marker.position.set(p.x,1,p.z);
 scene.add(marker);
@@ -350,7 +351,8 @@ const horseCatalog=[
 {name:"Race Horse",file:"race-horse.glb"},
 {name:"Shetland Pony",file:"shetland-pony.glb"},
 {name:"War Horse",file:"war-horse.glb"},
-{name:"Western Horse",file:"western-horse.glb"}
+{name:"Western Horse",file:"western-horse.glb"},
+{name:"Donkey",file:"western-horse.glb",donkey:true}
 ];
 const horseAssets=[];
 let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
@@ -376,6 +378,13 @@ let mudTime=0,rainTime=0,lastTime=0,wins=0;
 let controls={left:false,right:false,accelerate:false,brake:false,jump:false};
 let effectTimeout=null;
 let commentaryOn=true,lastRank=0,lastCall=0,lastMilestone=0;
+function getJapaneseMaleVoice(){
+if(!("speechSynthesis" in window))return null;
+const voices=window.speechSynthesis.getVoices();
+const japanese=voices.filter(v=>/^ja(-|_)/i.test(v.lang)||/日本語|Japanese/i.test(v.name));
+const maleNames=/男|男性|male|otoya|ichiro|takumi|keita|ryota|haruto|daichi/i;
+return japanese.find(v=>maleNames.test(v.name))||japanese[0]||null;
+}
 function speak(text,priority=false){
 if(!commentaryOn||!("speechSynthesis" in window))return;
 if(!priority&&Date.now()-lastCall<4200)return;
@@ -383,24 +392,38 @@ lastCall=Date.now();
 window.speechSynthesis.cancel();
 const u=new SpeechSynthesisUtterance(text);
 u.lang="ja-JP";
-u.rate=1.08;
-u.pitch=1.02;
+const voice=getJapaneseMaleVoice();
+if(voice)u.voice=voice;
+u.rate=.96;
+u.pitch=.78;
 u.volume=1;
 window.speechSynthesis.speak(u);
 }
+if("speechSynthesis" in window)window.speechSynthesis.addEventListener("voiceschanged",getJapaneseMaleVoice);
 function raceCommentary(){
 if(!running)return;
-const rank=[...racers].sort((a,b)=>b.progress-a.progress).findIndex(r=>r.isPlayer)+1;
+const order=[...racers].sort((a,b)=>b.progress-a.progress);
+const rank=order.findIndex(r=>r.isPlayer)+1;
 if(rank!==lastRank){
 lastRank=rank;
-speak(rank===1?"先頭に立った！このまま逃げ切れるか！":"順位が変わりました。現在"+rank+"位！");
+speak(rank===1?"さあ、プレイヤーの馬が先頭に立ちました！後続を引き離しにかかる！":"順位が入れ替わりました！プレイヤーは現在"+rank+"番手！ここから巻き返せるか！",true);
 }
 const milestone=Math.floor(distance/500);
 if(milestone>lastMilestone&&milestone>0){
 lastMilestone=milestone;
-speak(milestone===1?"最初の500メートルを通過！":"残り"+Math.max(0,totalDistance-Math.floor(distance))+"メートル！");
+const remain=Math.max(0,Math.floor(totalDistance-distance));
+const calls={
+1:"最初の500メートルを通過！各馬、まだ隊列は大きく変わりません！",
+2:"1000メートルを通過！第1周を終えて、各馬が向こう正面へ向かいます！",
+3:"1500メートルを通過！第2周、ここから徐々にペースが上がるか！",
+4:"2000メートルを通過！勝負どころ、第2コーナーから各馬が進出を開始！",
+5:"残り500メートル！第3周、最後の直線勝負へ向けて各馬が加速！",
+6:"3000メートルを通過！ゴール前の大接戦です！"
+};
+speak(calls[milestone]||"残り"+remain+"メートル！最後まで目が離せません！");
 }
-if(distance>totalDistance-450&&distance<totalDistance-430)speak("さあ最終直線へ！最後の勝負です！",true);
+if(distance>totalDistance-450&&distance<totalDistance-430)speak("さあ、最後の直線！各馬一斉に追い出した！先頭は譲れない！",true);
+if(distance>totalDistance-170&&distance<totalDistance-150)speak("残り200メートルを切った！先頭はどの馬だ！最後の力を振り絞る！",true);
 }
 function log(message){
 const el=$("log");
@@ -423,14 +446,14 @@ boostPower=Math.max(boostPower,power);boostTime=Math.max(boostTime,duration);spe
 showEffect("⚡ "+label+"：加速！ "+duration+"秒");log(label+" 発動！速度上限30・"+duration+"秒間ブースト！");
 }
 /* 騎手を馬の背中に合わせて配置する */
-function addRider(model,choice){
+function addRider(model,choice,horseIndex=selectedHorse){
 model.updateMatrixWorld(true);
-const bounds=new THREE.Box3().setFromObject(model);
+const bounds=model.userData.baseHorseBounds?model.userData.baseHorseBounds.clone().applyMatrix4(model.matrixWorld):new THREE.Box3().setFromObject(model);
 const size=new THREE.Vector3();
 const center=new THREE.Vector3();
 bounds.getSize(size);
 bounds.getCenter(center);
-const h=THREE.MathUtils.clamp(size.y*.34,.42,.78)*(choice.height||1);
+const h=THREE.MathUtils.clamp(size.y*(horseIndex===2?.30:.34),.38,.78)*(choice.height||1);
 const w=choice.width||1;
 const rider=new THREE.Group();
 rider.name="MOUNTED_JOCKEY";
@@ -441,8 +464,9 @@ const helmet=mat(choice.helmet,.32);
 const boots=mat(0x17191c,.7);
 const leather=mat(0x292018,.9);
 // 馬の背中の高さ。馬モデルごとの寸法から算出する。
-const saddleY=bounds.min.y+size.y*.69;
-const saddleZ=center.z-size.z*.02;
+const isPony=horseIndex===2;
+const saddleY=bounds.min.y+size.y*(isPony?.57:.69);
+const saddleZ=center.z-size.z*(isPony?.045:.02);
 rider.position.set(0,saddleY,saddleZ);
 function capsule(radius,length,material,x,y,z,rx=0,ry=0,rz=0){
 const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,6,12),material);
@@ -487,18 +511,39 @@ model.add(rider);
 model.updateMatrixWorld(true);
 return rider;
 }
+function addDonkeyFeatures(model){
+const bounds=new THREE.Box3().setFromObject(model);
+model.userData.baseHorseBounds=bounds.clone();
+const size=new THREE.Vector3(),center=new THREE.Vector3();
+bounds.getSize(size);bounds.getCenter(center);
+const coat=mat(0x777064,.92),inner=mat(0x9d7770,.9),muzzle=mat(0xaaa095,.9);
+for(const side of [-1,1]){
+const ear=new THREE.Mesh(new THREE.CylinderGeometry(size.x*.018,size.x*.045,size.y*.23,9),coat);
+ear.position.set(center.x+side*size.x*.105,bounds.min.y+size.y*.91,center.z+size.z*.22);
+ear.rotation.z=side*.13;ear.castShadow=true;model.add(ear);
+const inside=new THREE.Mesh(new THREE.ConeGeometry(size.x*.025,size.y*.15,8),inner);
+inside.position.set(center.x+side*size.x*.105,bounds.min.y+size.y*.91,center.z+size.z*.235);
+inside.rotation.z=Math.PI+side*.13;inside.castShadow=true;model.add(inside);
+}
+const nose=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),muzzle);
+nose.scale.set(size.x*.105,size.y*.065,size.z*.09);
+nose.position.set(center.x,bounds.min.y+size.y*.66,center.z+size.z*.39);
+nose.castShadow=true;model.add(nose);
+}
 function makeRacer(isPlayer,index){
 const root=new THREE.Group();
-const asset=horseAssets[isPlayer?selectedHorse:index%horseAssets.length];
+const horseIndex=isPlayer?selectedHorse:index%horseAssets.length;
+const asset=horseAssets[horseIndex];
 const model=SkeletonUtils.clone(asset.scene);
 const box=new THREE.Box3().setFromObject(model);
+if(horseCatalog[horseIndex]?.donkey)addDonkeyFeatures(model);
 const size=new THREE.Vector3();
 box.getSize(size);
-const scale=2.35/Math.max(size.y,.01);
+const scale=(horseIndex===2?1.85:2.35)/Math.max(size.y,.01);
 model.scale.setScalar(scale);
 const scaledBox=new THREE.Box3().setFromObject(model);
 model.position.y-=scaledBox.min.y;
-const rider=addRider(model,isPlayer?jockeyChoices[selectedJockey]:jockeyChoices[(index+1)%jockeyChoices.length]);
+const rider=addRider(model,isPlayer?jockeyChoices[selectedJockey]:jockeyChoices[(index+1)%jockeyChoices.length],horseIndex);
 root.add(model);
 scene.add(root);
 const mixer=new THREE.AnimationMixer(model);
@@ -554,7 +599,7 @@ const box=new THREE.Box3().setFromObject(model);
 const size=new THREE.Vector3(),center=new THREE.Vector3();
 box.getSize(size);
 box.getCenter(center);
-const scale=1.35/Math.max(size.y,.01);
+const scale=(i===2?1.05:1.35)/Math.max(size.y,.01);
 model.scale.setScalar(scale);
 model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
 previewScene.add(model);
@@ -580,11 +625,12 @@ const box=new THREE.Box3().setFromObject(previewModel);
 const size=new THREE.Vector3(),center=new THREE.Vector3();
 box.getSize(size);
 box.getCenter(center);
-const scale=2.35/Math.max(size.y,.01);
+const scale=(selectedHorse===2?1.85:2.35)/Math.max(size.y,.01);
+if(horseCatalog[selectedHorse]?.donkey)addDonkeyFeatures(previewModel);
 previewModel.scale.setScalar(scale);
-const scaledBox=new THREE.Box3().setFromObject(previewModel);
+ const scaledBox=new THREE.Box3().setFromObject(previewModel);
 previewModel.position.set(-center.x*scale,-scaledBox.min.y,-center.z*scale);
-addRider(previewModel,jockeyChoices[selectedJockey]);
+addRider(previewModel,jockeyChoices[selectedJockey],selectedHorse);
 previewScene.add(previewModel);
 const fullBox=new THREE.Box3().setFromObject(previewModel);
 const fullSize=new THREE.Vector3(),fullCenter=new THREE.Vector3();
@@ -628,7 +674,7 @@ r.root.rotation.y=Math.atan2(p.tx,p.tz);
 }
 async function loadHorse(){
 const loader=new GLTFLoader();
-$("loading").textContent="5種類の3D馬モデルを読み込んでいます...";
+$("loading").textContent="馬・ポニー・ロバのモデルを読み込んでいます...";
 const results=await Promise.all(horseCatalog.map(item=>new Promise(resolve=>{
 loader.load("./"+item.file,gltf=>{
 gltf.scene.traverse(o=>{
