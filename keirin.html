@@ -116,7 +116,7 @@ const LAP=500,TOTAL=2000,TAU=Math.PI*2,RX=38,RZ=27;
 const MODEL_URL="https://cdn.mint.gg/owned-artifacts/120d7900c673a58c6f771dd283dc0255c4b60189a8e82d38d20e712c64ec3ce6";
 const COLORS=[0xe33434,0x2468d8,0xf0f0e9,0xe4bd35,0x8d50c7,0x25966a,0xe47c28];
 
-let scene,camera,renderer,clock,loader;
+let scene,camera,renderer,clock;
 let riders=[],player,handlebar;
 let running=false,finished=false,mode="pov";
 let distance=0,speed=0,stamina=100,lane=0;
@@ -124,7 +124,7 @@ let fallTime=0,fallCooldown=0,boost=0,wind=0,shield=0,shake=0;
 let audio=null,soundOn=true,lastSpoken=0,lastBell=0,lastComment="";
 let wins=Number(localStorage.getItem("hell4crown_total_wins")||0);
 let keys={go:false,left:false,right:false,brake:false};
-let modelTemplate=null,modelFailed=false;
+let modelTemplate=null;
 
 const mat=(c,r=.55,m=.15)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 
@@ -310,13 +310,10 @@ legs.push(pivot);
 return {group,bike,wheels,legs,index:i,progress:0,lane:0,speed:0,phase:i*.8,fallen:0,model:null};
 }
 
-function makeRider(i){
-return makePlaceholder(i);
-}
+function makeRider(i){return makePlaceholder(i);}
 
-/* 3Dモデルを各選手に読み込み、ヘルメットとユニフォームの色を連動 */
 function loadCyclistModel(){
-loader=new GLTFLoader();
+const loader=new GLTFLoader();
 loader.load(MODEL_URL,gltf=>{
 modelTemplate=gltf.scene;
 const bounds=new THREE.Box3().setFromObject(modelTemplate);
@@ -325,50 +322,70 @@ const center=bounds.getCenter(new THREE.Vector3());
 modelTemplate.position.sub(center);
 const scale=2.15/Math.max(size.x,size.y,size.z);
 modelTemplate.scale.setScalar(scale);
-
 riders.forEach((r,i)=>applyCyclistModel(r,i));
-$("modelStatus").textContent="3D選手モデル読み込み完了 / ヘルメット色連動";
+$("modelStatus").textContent="3D選手モデル読み込み完了 / チームカラー設定";
 },undefined,error=>{
 console.error("Cyclist model load error:",error);
-modelFailed=true;
-$("modelStatus").textContent="3Dモデル読込失敗 / 現在は代替モデルで表示";
+$("modelStatus").textContent="3Dモデル読込失敗 / 代替モデルで表示";
 });
 }
 
+/* ヘルメットとユニフォーム上部の色をチームカラーに合わせる */
 function applyCyclistModel(r,i){
 if(!modelTemplate)return;
+
 const clone=modelTemplate.clone(true);
 const teamColor=new THREE.Color(COLORS[i]);
-const modelBounds=new THREE.Box3().setFromObject(clone);
-const topY=modelBounds.max.y;
-const bottomY=modelBounds.min.y;
+
+clone.updateMatrixWorld(true);
+const bounds=new THREE.Box3().setFromObject(clone);
+const height=bounds.max.y-bounds.min.y;
+const helmetBottom=bounds.max.y-height*.20;
 
 clone.traverse(obj=>{
 if(!obj.isMesh)return;
+
 obj.castShadow=true;
 obj.receiveShadow=true;
-const meshBounds=new THREE.Box3().setFromObject(obj);
-const meshCenter=meshBounds.getCenter(new THREE.Vector3());
-const meshSize=meshBounds.getSize(new THREE.Vector3());
-const materialList=Array.isArray(obj.material)?obj.material:[obj.material];
 
-obj.material=materialList.map(original=>{
-const m=original.clone();
-const name=((m.name||"")+" "+(obj.name||"")).toLowerCase();
-const helmetByName=/helmet|helm|ヘルメット|headgear/.test(name);
-const nearTop=meshCenter.y>topY-(topY-bottomY)*.19;
-const compact=meshSize.y<(topY-bottomY)*.28;
-if(helmetByName||(nearTop&&compact)){
-if(m.color)m.color.copy(teamColor);
-if(m.emissive)m.emissive.set(0x160000);
+const originals=Array.isArray(obj.material)?obj.material:[obj.material];
+const replacements=originals.map(original=>{
+const material=original.clone();
+const name=((obj.name||"")+" "+(material.name||"")).toLowerCase();
+
+const namedHelmet=/helmet|helm|headgear|ヘルメット/.test(name);
+
+obj.geometry.computeBoundingBox();
+const localCenter=obj.geometry.boundingBox.getCenter(new THREE.Vector3());
+const worldCenter=obj.localToWorld(localCenter.clone());
+const worldBox=new THREE.Box3().setFromObject(obj);
+const meshHeight=worldBox.max.y-worldBox.min.y;
+
+const upperMesh=
+worldBox.max.y>=helmetBottom&&
+worldCenter.y>=bounds.max.y-height*.30&&
+meshHeight<height*.38;
+
+if(namedHelmet||upperMesh){
+if(material.color)material.color.copy(teamColor);
+if(material.emissive){
+material.emissive.copy(teamColor);
+material.emissiveIntensity=.12;
 }
-return m;
+material.needsUpdate=true;
+}
+return material;
 });
+
+obj.material=Array.isArray(obj.material)?replacements:replacements[0];
 });
+
 const modelGroup=new THREE.Group();
 modelGroup.add(clone);
+
 const fitted=new THREE.Box3().setFromObject(modelGroup);
 modelGroup.position.y=-fitted.min.y;
+
 r.group.add(modelGroup);
 r.model=modelGroup;
 r.bike.visible=false;
@@ -398,6 +415,7 @@ function animateRider(r,dt){
 const p=trackPosition(r.progress,r.lane);
 r.group.position.set(p.x,r.fallen>0?.08:.17,p.z);
 r.group.rotation.y=p.yaw;
+
 if(r.model){
 r.model.rotation.z=r.fallen>0?-.7:Math.sin(r.phase)*.018;
 r.model.position.y=(r.fallen>0?0:Math.abs(Math.sin(r.phase*2))*.025);
