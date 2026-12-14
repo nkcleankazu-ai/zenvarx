@@ -49,6 +49,7 @@ main{max-width:1200px;margin:auto;padding:10px}
 .choiceField label{font-size:11px;color:#d8c58e}
 .choiceField select{width:100%;padding:12px 10px;border:1px solid #9a895e;border-radius:8px;background:#101a14;color:#fff;font-size:14px}
 .choicePreview{margin-top:8px;padding:9px;background:#0c1510;border-radius:7px;color:#c8d1c5;font-size:11px;line-height:1.6}
+.jockeyInfo{margin-top:7px;color:#b7c2b4;font-size:10px;line-height:1.6}
 .horseCards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .horseCard{padding:7px;text-align:left;border:1px solid #536b55;border-radius:9px;background:#101b15;color:#fff;min-height:125px;overflow:hidden}
 .horseThumb{height:78px;width:100%;border-radius:6px;overflow:hidden;background:linear-gradient(#9cb8c4,#314d37);margin-bottom:6px}
@@ -57,7 +58,7 @@ main{max-width:1200px;margin:auto;padding:10px}
 .horseCard small{display:block;color:#b7c2b4;font-size:10px;margin-top:3px}
 .horseCard.active{border:2px solid #e5c36e;background:#34452f}
 .horseCard:disabled{opacity:.35}
-#horsePreview{height:190px;width:100%;border-radius:9px;overflow:hidden;background:linear-gradient(#9cb8c4,#314d37);margin-top:9px}
+#horsePreview{height:280px;width:100%;border-radius:9px;overflow:hidden;background:linear-gradient(#9cb8c4 0%,#789b85 58%,#314d37 100%);margin-top:9px}
 #horsePreview canvas{width:100%;height:100%;display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .stat{background:#0c1510;padding:8px;text-align:center;border-radius:6px}
@@ -79,6 +80,7 @@ main{max-width:1200px;margin:auto;padding:10px}
  .control span{font-size:19px}
  .gifts{grid-template-columns:repeat(3,1fr)}
  .selectionGrid{grid-template-columns:1fr 1fr}
+ #horsePreview{height:260px}
 }
 </style>
 <script type="importmap">
@@ -140,12 +142,19 @@ main{max-width:1200px;margin:auto;padding:10px}
    <div class="choiceField">
     <label for="jockeySelect">🏇 騎手を選ぶ</label>
     <select id="jockeySelect">
-     <option value="0">ゴールドスター</option>
-     <option value="1">ブルーインパクト</option>
-     <option value="2">レッドファルコン</option>
-     <option value="3">グリーンアロー</option>
-     <option value="4">パープルナイト</option>
+     <option value="0">細身・小柄｜ライトニング</option>
+     <option value="1">細身・長身｜スカイランナー</option>
+     <option value="2">標準体型｜ゴールドスター</option>
+     <option value="3">がっしり体型｜ブルーインパクト</option>
+     <option value="4">ぽっちゃり｜レッドファルコン</option>
+     <option value="5">大柄・重量級｜ビッグベア</option>
+     <option value="6">チビ・小柄｜ミニスパーク</option>
+     <option value="7">筋肉質・長身｜アイアンキング</option>
+     <option value="8">丸型・低重心｜まんぷく丸</option>
+     <option value="9">細身・軽量｜グリーンアロー</option>
+     <option value="10">中肉・高身長｜パープルナイト</option>
     </select>
+    <div class="jockeyInfo">体格・身長・体重感・ヘルメット・勝負服が異なる騎手を選べます。選択すると3Dプレビューにも反映されます。</div>
    </div>
   </div>
   <div id="horsePreview"></div>
@@ -162,7 +171,7 @@ main{max-width:1200px;margin:auto;padding:10px}
    <button class="control" id="accelerate"><span>▲</span>アクセル</button>
    <button class="control" id="right"><span>▶</span>右へ</button>
   </div>
-  <p class="note">PC：矢印キー・WASD・スペース。スマホ/iPad：ボタンを押し続けて操作。アクセルを離すと減速します。</p>
+  <p class="note">PC：矢印キー・WASD、Shift＋スペースでジャンプ。スマホ/iPad：画面ボタンで操作。アクセルを離すと減速します。</p>
  </section>
 
  <section class="panel">
@@ -353,11 +362,17 @@ let previewRenderer=null,previewScene=null,previewCamera=null,previewModel=null;
 let horseTemplate=null,horseClips=[],racers=[],player=null;
 let selectedHorse=1,selectedJockey=0;
 const jockeyChoices=[
- {name:"ゴールドスター",shirt:0xc49b35,helmet:0xf0d47a},
- {name:"ブルーインパクト",shirt:0x1766b0,helmet:0xe8e8e8},
- {name:"レッドファルコン",shirt:0xb52d32,helmet:0xe8e8e8},
- {name:"グリーンアロー",shirt:0x23804a,helmet:0xf2d34e},
- {name:"パープルナイト",shirt:0x7041a2,helmet:0xe9e4f4}
+ {name:"ライトニング",shirt:0xe2d24d,helmet:0x242424,body:"slim",height:.82,width:.82},
+ {name:"スカイランナー",shirt:0x267fc2,helmet:0xe8e8e8,body:"slim",height:1.16,width:.9},
+ {name:"ゴールドスター",shirt:0xc49b35,helmet:0xf0d47a,body:"average",height:1,width:1},
+ {name:"ブルーインパクト",shirt:0x1766b0,helmet:0xeeeeee,body:"stocky",height:1.02,width:1.25},
+ {name:"レッドファルコン",shirt:0xb52d32,helmet:0xe8e8e8,body:"heavy",height:.98,width:1.48},
+ {name:"ビッグベア",shirt:0x593b2c,helmet:0xd7b66d,body:"heavy",height:1.2,width:1.58},
+ {name:"ミニスパーク",shirt:0xe27aaf,helmet:0xf7e6ef,body:"short",height:.68,width:.95},
+ {name:"アイアンキング",shirt:0x555d67,helmet:0xe3e6ea,body:"muscular",height:1.22,width:1.3},
+ {name:"まんぷく丸",shirt:0x8b4a27,helmet:0xf0c45b,body:"round",height:.86,width:1.55},
+ {name:"グリーンアロー",shirt:0x23804a,helmet:0xf2d34e,body:"slim",height:.9,width:.88},
+ {name:"パープルナイト",shirt:0x7041a2,helmet:0xe9e4f4,body:"average",height:1.12,width:1.05}
 ];
 let modelReady=false,running=false,finished=false,countdown=false;
 let distance=0,totalDistance=3000,speed=0,stamina=100,lane=0;
@@ -412,29 +427,36 @@ function applyBoost(power,duration,label){
  log(label+" 発動！ "+duration+"秒間ブースト！");
 }
 
-function addRider(model,color,helmetColor){
- const rider=new THREE.Group();
- const shirt=mat(color),pants=mat(0x20252b),skin=mat(0xb98262),helmet=mat(helmetColor,.35);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),shirt);
- torso.position.set(0,.48,-.08);torso.rotation.x=-.65;rider.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin);
- head.position.set(0,.96,.08);rider.add(head);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),helmet);
- cap.scale.y=.58;cap.position.set(0,1.12,.08);rider.add(cap);
- for(const s of [-1,1]){
-  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.43,4,8),pants);
-  thigh.position.set(s*.31,.02,-.05);thigh.rotation.z=s*.8;thigh.rotation.x=-.4;rider.add(thigh);
-  const boot=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.34,4,8),pants);
-  boot.position.set(s*.46,-.35,.2);boot.rotation.x=1.15;boot.rotation.z=s*.15;rider.add(boot);
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.45,4,8),shirt);
-  arm.position.set(s*.22,.45,.38);arm.rotation.x=-1.05;arm.rotation.z=s*.25;rider.add(arm);
-  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,8,8),skin);
-  hand.position.set(s*.19,.22,.57);rider.add(hand);
+function addRider(model,choice){
+ const rider=new THREE.Group(),shirt=mat(choice.shirt),pants=mat(0x20252b),skin=mat(0xb98262),helmet=mat(choice.helmet,.35);
+ const h=choice.height||1,w=choice.width||1,bodyType=choice.body||"average";
+ let torsoRadius=.23,torsoLength=.5;
+ if(bodyType==="slim"){torsoRadius=.18;torsoLength=.54}
+ if(bodyType==="stocky"){torsoRadius=.29;torsoLength=.52}
+ if(bodyType==="heavy"){torsoRadius=.34;torsoLength=.54}
+ if(bodyType==="muscular"){torsoRadius=.3;torsoLength=.6}
+ if(bodyType==="round"){torsoRadius=.36;torsoLength=.48}
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(torsoRadius,torsoLength,5,10),shirt);
+ torso.scale.set(w,h,1.05);torso.position.set(0,.48*h,-.08);torso.rotation.x=-.65;rider.add(torso);
+ const headSize=.19*Math.min(1.12,h);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(headSize,12,10),skin);
+ head.position.set(0,.96*h,.08);rider.add(head);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(headSize*1.16,12,8),helmet);
+ cap.scale.y=.58;cap.position.set(0,1.12*h,.08);rider.add(cap);
+ for(const side of [-1,1]){
+  const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.11*w,.43*h,4,8),pants);
+  thigh.position.set(side*.31*w,.02,-.05);thigh.rotation.z=side*.8;thigh.rotation.x=-.4;rider.add(thigh);
+  const boot=new THREE.Mesh(new THREE.CapsuleGeometry(.09*w,.34*h,4,8),pants);
+  boot.position.set(side*.46*w,-.35*h,.2);boot.rotation.x=1.15;boot.rotation.z=side*.15;rider.add(boot);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.075*w,.45*h,4,8),shirt);
+  arm.position.set(side*.22*w,.45*h,.38);arm.rotation.x=-1.05;arm.rotation.z=side*.25;rider.add(arm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085*w,8,8),skin);
+  hand.position.set(side*.19*w,.22*h,.57);rider.add(hand);
  }
- const seatBox=new THREE.Box3().setFromObject(model);
- const size=new THREE.Vector3();seatBox.getSize(size);
- rider.position.set(0,seatBox.min.y+size.y*.72,-.12);
- model.add(rider);
+ const rein=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.8,5),mat(0x29251f));
+ rein.position.set(0,.1*h,.58);rein.rotation.x=.65;rider.add(rein);
+ const bounds=new THREE.Box3().setFromObject(model),size=new THREE.Vector3();
+ bounds.getSize(size);rider.position.set(0,size.y*.67,-.12);model.add(rider);return rider;
 }
 function makeRacer(isPlayer,index){
  const root=new THREE.Group();
@@ -448,7 +470,7 @@ function makeRacer(isPlayer,index){
  model.scale.setScalar(scale);
  const scaledBox=new THREE.Box3().setFromObject(model);
  model.position.y-=scaledBox.min.y;
- addRider(model,jockeyChoice.shirt,jockeyChoice.helmet);
+ addRider(model,jockeyChoice);
  root.add(model);scene.add(root);
  const mixer=new THREE.AnimationMixer(model);
  const gallop=clips.find(c=>/gallop/i.test(c.name))||clips.find(c=>/trot/i.test(c.name))||clips.find(c=>/walk/i.test(c.name))||clips[0];
@@ -462,46 +484,57 @@ function createRacers(){
 }
 function initHorsePreview(){
  const host=$("horsePreview");previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0x7898a0);
- previewCamera=new THREE.PerspectiveCamera(38,host.clientWidth/190,.1,100);
- previewRenderer=new THREE.WebGLRenderer({antialias:true});
- previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));previewRenderer.setSize(host.clientWidth,190);
- previewRenderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(previewRenderer.domElement);
- previewScene.add(new THREE.HemisphereLight(0xffffff,0x46563c,2));
- const key=new THREE.DirectionalLight(0xffe6bd,2.5);key.position.set(3,7,5);previewScene.add(key);
+ previewCamera=new THREE.PerspectiveCamera(34,host.clientWidth/280,.1,150);
+ previewRenderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+ previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));previewRenderer.setSize(host.clientWidth,280);
+ previewRenderer.outputColorSpace=THREE.SRGBColorSpace;previewRenderer.shadowMap.enabled=true;
+ host.appendChild(previewRenderer.domElement);
+ previewScene.add(new THREE.HemisphereLight(0xffffff,0x46563c,2.1));
+ const key=new THREE.DirectionalLight(0xffe6bd,2.8);key.position.set(4,9,7);key.castShadow=true;previewScene.add(key);
+ const fill=new THREE.DirectionalLight(0xd5e9ff,1.1);fill.position.set(-5,4,-4);previewScene.add(fill);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(5,48),mat(0x426347));floor.rotation.x=-Math.PI/2;floor.position.y=-.035;previewScene.add(floor);
+ const grid=new THREE.GridHelper(10,20,0x8ba28b,0x617c68);grid.position.y=-.02;previewScene.add(grid);
 }
 function renderHorseCards(){
  if(!previewRenderer)return;
- const host=$("horsePreview");
- previewRenderer.setSize(240,100,false);
+ previewRenderer.setSize(220,110,false);
  for(let i=0;i<horseCatalog.length;i++){
   if(!horseAssets[i])continue;
   const model=SkeletonUtils.clone(horseAssets[i].scene);
   const box=new THREE.Box3().setFromObject(model),size=new THREE.Vector3(),center=new THREE.Vector3();
   box.getSize(size);box.getCenter(center);
-  const scale=1.55/Math.max(size.y,.01);
-  model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  const scale=1.35/Math.max(size.y,.01);
+  model.scale.setScalar(scale);model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
   previewScene.add(model);
   const d=Math.max(size.x,size.y,size.z)*scale;
-  previewCamera.aspect=2.4;previewCamera.position.set(d*1.35,d*.65,d*1.8);
-  previewCamera.lookAt(0,d*.4,0);previewCamera.updateProjectionMatrix();
+  previewCamera.aspect=2;previewCamera.position.set(d*1.5,d*.8,d*2.2);
+  previewCamera.lookAt(0,d*.43,0);previewCamera.updateProjectionMatrix();
   previewRenderer.render(previewScene,previewCamera);
   const thumb=$("horseThumb"+i);
-  if(thumb)thumb.innerHTML='<img alt="'+horseCatalog[i].name+'" src="'+previewRenderer.domElement.toDataURL("image/jpeg",.78)+'">';
+  if(thumb)thumb.innerHTML='<img alt="'+horseCatalog[i].name+'" src="'+previewRenderer.domElement.toDataURL("image/jpeg",.82)+'">';
   previewScene.remove(model);
  }
- previewRenderer.setSize(host.clientWidth,190);
- previewCamera.aspect=host.clientWidth/190;previewCamera.updateProjectionMatrix();
+ previewRenderer.setSize($("horsePreview").clientWidth,280);
+ previewCamera.aspect=$("horsePreview").clientWidth/280;previewCamera.updateProjectionMatrix();
 }
 function setHorsePreview(){
  if(!previewRenderer||!horseAssets[selectedHorse])return;
  if(previewModel)previewScene.remove(previewModel);
  previewModel=SkeletonUtils.clone(horseAssets[selectedHorse].scene);
  const box=new THREE.Box3().setFromObject(previewModel),size=new THREE.Vector3(),center=new THREE.Vector3();
- box.getSize(size);box.getCenter(center);const scale=2.5/Math.max(size.y,.01);
- previewModel.scale.setScalar(scale);previewModel.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
- previewScene.add(previewModel);const d=Math.max(size.x,size.y,size.z)*scale;
- previewCamera.position.set(d*1.1,d*.65,d*1.7);previewCamera.lookAt(0,d*.42,0);
+ box.getSize(size);box.getCenter(center);
+ const scale=2.35/Math.max(size.y,.01);previewModel.scale.setScalar(scale);
+ const scaledBox=new THREE.Box3().setFromObject(previewModel);
+ previewModel.position.set(-center.x*scale,-scaledBox.min.y,-center.z*scale);
+ addRider(previewModel,jockeyChoices[selectedJockey]);previewScene.add(previewModel);
+ const fullBox=new THREE.Box3().setFromObject(previewModel),fullSize=new THREE.Vector3(),fullCenter=new THREE.Vector3();
+ fullBox.getSize(fullSize);fullBox.getCenter(fullCenter);
+ const radius=Math.max(fullSize.x,fullSize.y,fullSize.z)*.5;
+ const distance=radius/Math.tan(THREE.MathUtils.degToRad(previewCamera.fov*.5))*1.22;
+ const viewDir=new THREE.Vector3(.48,.27,.84).normalize();
+ previewCamera.position.copy(fullCenter).addScaledVector(viewDir,distance);
+ previewCamera.lookAt(fullCenter);
+ previewCamera.near=Math.max(.05,distance/100);previewCamera.far=distance*20;previewCamera.updateProjectionMatrix();
 }
 function updateSelectionPreview(){
  const h=horseCatalog[selectedHorse],j=jockeyChoices[selectedJockey];
@@ -674,7 +707,7 @@ function frame(t){
  const dt=lastTime?Math.min((t-lastTime)/1000,.04):0;
  lastTime=t;
  racers.forEach(r=>r.mixer.update(dt));
- if(previewModel){previewModel.rotation.y+=dt*.35;previewRenderer.render(previewScene,previewCamera);}
+ if(previewModel){previewModel.rotation.y+=dt*.22;previewRenderer.render(previewScene,previewCamera);}
  if(running){
   updatePlayer(dt);updateNPC(dt);
   if(distance>=totalDistance){distance=totalDistance;finishRace()}
@@ -706,7 +739,7 @@ window.addEventListener("keydown",e=>{
  if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")controls.brake=true;
  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")controls.left=true;
  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")controls.right=true;
- if(e.code==="Space")controls.jump=true;
+ if(e.code==="Space"&&e.shiftKey)controls.jump=true;
 });
 window.addEventListener("keyup",e=>{
  if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")controls.accelerate=false;
@@ -757,7 +790,7 @@ document.querySelectorAll("[data-gift]").forEach(btn=>{
 new ResizeObserver(()=>{
  const w=arena.clientWidth,h=arena.clientHeight;
  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
- if(previewRenderer){const pw=$("horsePreview").clientWidth;previewCamera.aspect=pw/190;previewCamera.updateProjectionMatrix();previewRenderer.setSize(pw,190);}
+ if(previewRenderer){const pw=$("horsePreview").clientWidth;previewCamera.aspect=pw/280;previewCamera.updateProjectionMatrix();previewRenderer.setSize(pw,280);}
 }).observe(arena);
 camera.position.set(0,12,30);camera.lookAt(0,0,0);
 loadHorse();
